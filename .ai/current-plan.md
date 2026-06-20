@@ -8,14 +8,23 @@ Tracks the active phase + what's next.
 - Phase 2 (Mobile Check-in: 12-state button, GPS/geofence, offline queue) ✅
 - Milestone-2 "My Attendance" (`MonthlyAttendanceView`) ✅
 - Milestone-2 "Leave Application" (`LeaveView` + `LeaveFormView` + `useLeave`) ✅
+- Milestone-2 "Overtime Request" (`OvertimeView` + `OvertimeFormView` + `useOvertime`) ✅
+- Milestone-2 "Correction Request" (`CorrectionView` + `CorrectionFormView` + `useCorrection`) ✅
+- Milestone-2 "Schedule (My)" (`ScheduleView` + `useShift`) ✅
 
-## In progress / next (Milestone-2 — Employee & Manager MVP)
-Remaining Employee self-service features, in suggested order:
-1. **Overtime Request** — `OvertimeView` (list) + `OvertimeFormView`. APIs: `overtime.my_overtime_requests`, `overtime.submit_overtime_request`. `useOvertime.js`.
-2. **Correction Request** — reuse `attendance.submit_correction_request`; entry from a Work-Session row in `MonthlyAttendanceView` (long-press / tap a row → "Yêu cầu điều chỉnh").
-3. **Schedule (My)** — `ScheduleView`. APIs: `shift.my_schedule`, `shift.shift_type_options`. `useShift.js`.
-4. **Approval Inbox** (Manager) — `ApprovalInboxView` + `TeamTodayView`. APIs: `approval.get_pending_approvals`, `approval.approve_request`, `approval.reject_request`, `approval.bulk_approve`, `attendance.team_daily_status`. `useApprovals.js` + `useBadgeCounts.js`.
-5. **Profile** — `ProfileView` (employee self info, leave balances summary).
+## Done (cont.)
+- Approval Inbox (Manager) — `ApprovalInboxView` + `useApprovals` + `useBadgeCounts` ✅
+- Team Today (Manager) — `TeamTodayView` + `attendance.team_daily_status` ✅
+- Profile (Employee) — `ProfileView` (identity + HR info + leave balances + account) ✅
+- Team Schedule (Manager) — `TeamScheduleView` + `shift.team_schedule` ✅
+- Team Attendance (Manager) — `TeamAttendanceView` + `attendance.team_attendance` ✅
+
+## In progress / next (Milestone-3 — HR Closing & Payroll)
+Remaining features, in suggested order:
+1. **Payroll periods / review / export** — `PayrollPeriodsView`, `PayrollReviewView`, `PayrollExportView`.
+2. **HR admin** — `HrLockView` (monthly lock/unlock), `HrExceptionsView`, `HrReportsView`.
+3. **Payslips** (Employee) — `PayslipsView`, `PayslipDetailView`.
+4. **HR settings / employees / users / shifts / attendance admin** — admin CRUD views.
 
 ## Backend dependency note
 The above `gege_hr` endpoints are specced in `hr-ui-plan-v5.md` §10 but may not all be shipped yet. Each view MUST degrade gracefully (friendly message when API 404s), mirroring `AttendanceView`/`MonthlyAttendanceView`/`LeaveView`.
