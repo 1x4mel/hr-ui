@@ -349,3 +349,55 @@ export function fetchMyLogs(employee, fromDate, toDate) {
 export function fetchMyMonthlySummary(employee, month) {
   return frappeCall(`${ATT}.my_monthly_summary`, { employee, month })
 }
+
+// ---------------------------------------------------------------------------
+// gege_hr leave API (plan v5 §10.5).
+// Each function maps 1:1 to a whitelisted backend method
+// `gege_hr.gege_hr.api.leave.<fn>`. They degrade gracefully: callers
+// should treat network/PermissionError as "endpoint not shipped yet".
+// ---------------------------------------------------------------------------
+
+const LEAVE = 'gege_hr.gege_hr.api.leave'
+
+/** GET leave_type_options → [{ leave_type, leave_type_name, is_paid, description }] */
+export function fetchLeaveTypeOptions(employee) {
+  return frappeCall(`${LEAVE}.leave_type_options`, { employee })
+}
+
+/** GET my_leave_balance(employee) → [{ leave_type, leave_type_name, total_leaves, leaves_taken, leaves_pending_approval, balance_leaves }] */
+export function fetchMyLeaveBalance(employee) {
+  return frappeCall(`${LEAVE}.my_leave_balance`, { employee })
+}
+
+/** GET my_applications(employee, from_date?, to_date?) → list of leave applications */
+export function fetchMyLeaveApplications(employee, fromDate, toDate) {
+  return frappeCall(`${LEAVE}.my_applications`, {
+    employee,
+    from_date: fromDate || null,
+    to_date: toDate || null,
+  })
+}
+
+/**
+ * POST preview_leave → { leave_hours, leave_days, balance_before, balance_after,
+ *                        balance_impact, warnings: [], is_blocker }.
+ * @param {object} p { employee, leave_type, from_date, to_date, half_day?, half_day_date?, description? }
+ */
+export function previewLeave(p) {
+  return frappeCall(`${LEAVE}.preview_leave`, p)
+}
+
+/** POST apply → { name, status, message } */
+export function applyLeave(p) {
+  return frappeCall(`${LEAVE}.apply`, p)
+}
+
+/** POST cancel_draft_or_pending({ name }) → { name, status } */
+export function cancelLeaveDraftOrPending(name) {
+  return frappeCall(`${LEAVE}.cancel_draft_or_pending`, { name })
+}
+
+/** POST request_cancellation({ name, reason }) → { name, cancellation_request, status } */
+export function requestLeaveCancellation(name, reason) {
+  return frappeCall(`${LEAVE}.request_cancellation`, { name, reason })
+}

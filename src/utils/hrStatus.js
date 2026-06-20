@@ -21,7 +21,7 @@ export function hrStatusBadge(status) {
     return 'bg-emerald-500/20 text-emerald-400'
   }
   // Danger / absent / rejected (red)
-  if (['absent', 'rejected', 'error', 'failed', 'invalid', 'locked', 'overdue', 'critical', 'cancelled'].includes(s)) {
+  if (['absent', 'rejected', 'error', 'failed', 'invalid', 'locked', 'overdue', 'critical', 'cancelled', 'blocked'].includes(s)) {
     return 'bg-red-500/20 text-red-400'
   }
   // Warning / late / pending (amber)
