@@ -692,6 +692,115 @@ export function fetchMyPayslips(employee, fromDate, toDate) {
   })
 }
 
+// ---------------------------------------------------------------------------
+// gege_hr attendance closing API (plan v5 §10.2 — Monthly Period & Exceptions).
+// Each function maps 1:1 to a whitelisted backend method under
+// `gege_hr.gege_hr.api.attendance`. They degrade gracefully: callers should
+// treat network/PermissionError as "endpoint not shipped yet".
+// ---------------------------------------------------------------------------
+
+/**
+ * GET attendance.get_monthly_period_list (plan v5 §10.2) → VN Monthly
+ * Attendance Period rows (doctype-design §16).
+ * Row shape: { name, period_name, company, from_date, to_date, payroll_month,
+ *   payroll_year, attendance_policy, status, total_employees,
+ *   total_present_days, total_absent_days, total_overtime_hours,
+ *   total_late_minutes, total_need_review, locked_by, locked_at }.
+ * `status` ∈ Draft/Generated/Locked/Unlocked.
+ * @param {object} p { company?, year? }
+ */
+export function fetchMonthlyPeriods({ company = '', year = '' } = {}) {
+  return frappeCall(`${ATT}.get_monthly_period_list`, {
+    company: company || '',
+    year: year || '',
+  })
+}
+
+/**
+ * GET attendance.get_monthly_period_detail (plan v5 §10.2) → a period plus its
+ * VN Monthly Attendance Line rows (doctype-design §17).
+ * @returns {{ period: object, lines: Array }}
+ */
+export function fetchMonthlyPeriodDetail(name) {
+  return frappeCall(`${ATT}.get_monthly_period_detail`, { name })
+}
+
+/**
+ * POST attendance.generate_monthly_period (plan v5 §10.2) → generates a period
+ * + its per-employee VN Monthly Attendance Lines.
+ * @param {object} p { company, payroll_month, payroll_year, from_date, to_date, attendance_policy? }
+ * @returns {{ name, status, total_employees, message }}
+ */
+export function generateMonthlyPeriod(p) {
+  return frappeCall(`${ATT}.generate_monthly_period`, p)
+}
+
+/**
+ * POST attendance.lock_monthly_period (plan v5 §10.2) → locks the period.
+ * Lock is only allowed once every VN Monthly Attendance Line is Confirmed.
+ * @param {object} p { name }
+ */
+export function lockMonthlyPeriod(name) {
+  return frappeCall(`${ATT}.lock_monthly_period`, { name })
+}
+
+/**
+ * POST attendance.unlock_monthly_period (plan v5 §10.2) → unlocks the period
+ * (HR Manager only, creates a VN Attendance Lock Log).
+ * @param {object} p { name, reason? }
+ */
+export function unlockMonthlyPeriod(name, reason = '') {
+  return frappeCall(`${ATT}.unlock_monthly_period`, { name, reason: reason || '' })
+}
+
+/**
+ * GET attendance.get_exceptions (plan v5 §2.6.7 / doctype-design §11) → VN
+ * Attendance Exception rows. Lifecycle: Open → In Progress → Resolved/Ignored.
+ * @param {object} p { status?, employee?, work_date?, from_date?, to_date?, limit? }
+ * @returns Array of { name, employee, employee_name, work_date, shift_instance,
+ *   work_session, attendance, exception_type, severity, description, status,
+ *   assigned_to, resolution_type, resolution_note, resolved_by, resolved_at }.
+ */
+export function fetchExceptions({ status = '', employee = '', workDate = '', fromDate = '', toDate = '', limit = 200 } = {}) {
+  return frappeCall(`${ATT}.get_exceptions`, {
+    status: status || '',
+    employee: employee || '',
+    work_date: workDate || '',
+    from_date: fromDate || '',
+    to_date: toDate || '',
+    limit,
+  })
+}
+
+/**
+ * POST attendance.resolve_exception (plan v5 §2.6.7 / doctype-design §11) →
+ * resolves/ignores an exception. `resolution_type` ∈ Auto Correct / Correction
+ * Request / Manual Override / Recalculate / Ignore.
+ * @param {object} p { name, status, resolution_type?, resolution_note? }
+ */
+export function resolveException(p) {
+  return frappeCall(`${ATT}.resolve_exception`, p)
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr dashboard API (plan v5 §10.9 — HR KPIs / reports aggregates).
+// ---------------------------------------------------------------------------
+
+/**
+ * GET dashboard.get_employee_dashboard (plan v5 §10.9 / §13) → KPI aggregates
+ * scoped to the caller's role. Used by HrReportsView for the company overview.
+ * @param {object} p { company?, period_month?, period_year? }
+ * @returns { total_employees, present_today, absent_today, late_today,
+ *   on_leave_today, company_attendance_rate, total_exceptions, locked_periods }
+ */
+export function fetchHrDashboard({ company = '', month = '', year = '' } = {}) {
+  return frappeCall(`gege_hr.gege_hr.api.dashboard.get_employee_dashboard`, {
+    company: company || '',
+    period_month: month || '',
+    period_year: year || '',
+  })
+}
+
 /**
  * GET payroll.payslip_detail (plan v5 §10.8) → one payslip with VN breakdown.
  * @param {object} p { name }
@@ -702,4 +811,13 @@ export function fetchMyPayslips(employee, fromDate, toDate) {
  */
 export function fetchPayslipDetail(name) {
   return frappeCall(`${PAYROLL}.payslip_detail`, { name })
+}
+
+/**
+ * POST attendance.recalculate_work_session (plan v5 §10.2) → re-runs the
+ * calculation engine for a single VN Work Session. HR-admin manual override.
+ * @param {object} p { work_session }
+ */
+export function recalculateWorkSession(workSession) {
+  return frappeCall(`${ATT}.recalculate_work_session`, { work_session: workSession })
 }

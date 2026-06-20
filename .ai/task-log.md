@@ -215,3 +215,69 @@ Chronological log of completed work. Newest at bottom.
   PayrollExportView 5.04 kB, PayrollPeriodsView 4.37 kB, PayslipDetailView 5.93 kB,
   PayslipsView 3.62 kB, usePayroll 2.64 kB. No `gege_custom` / `getOrderType`
   (real refs) / trader-role references introduced.
+
+## 2026-06-20 — Milestone-3: HR Admin Closing (Lock / Exceptions / Reports)
+- `api/index.js`: added an attendance-closing + exceptions + dashboard section
+  under `gege_hr.gege_hr.api.attendance.*` / `dashboard.*` (plan v5 §10.2 /
+  §10.9): `fetchMonthlyPeriods`, `fetchMonthlyPeriodDetail`,
+  `generateMonthlyPeriod`, `lockMonthlyPeriod`, `unlockMonthlyPeriod`,
+  `fetchExceptions`, `resolveException`, `fetchHrDashboard`.
+- New `useAttendanceClosing.js` singleton composable — two concerns: monthly
+  periods (list/detail/generate/lock/unlock with auto list refresh) and
+  exceptions (list + resolve with instant local removal). Normalises both
+  `{period, lines}` and flat detail payloads.
+- `hrStatus.js`: period helpers — `periodStatus`, `periodStatusLabel`,
+  `periodBadgeStatus`, `canPeriodAction(status, action)`; exception helpers —
+  `exceptionTypeLabel`, `exceptionStatusLabel`, `exceptionBadgeStatus`,
+  `exceptionSeverityBadge`, `exceptionIsResolvable`, `EXCEPTION_STATUS_OPTIONS`,
+  `EXCEPTION_RESOLUTION_OPTIONS`.
+- `HrLockView` (HR Manager) — "Chốt công tháng": year filter, summary tiles,
+  period cards (status, totals, locked-by audit), inline per-employee line
+  preview (open/close), generate-period dialog, confirm-gated lock + reason
+  prompt unlock. Status-gated actions via `canPeriodAction`.
+- `HrExceptionsView` (HR admin) — "Lỗi công": status filter chips, severity +
+  type + weekday display, summary tiles, resolve/ignore dialog (target status
+  Resolved/Ignored/In Progress + resolution_type + note). Severity-ranked sort.
+- `HrReportsView` (HR admin) — "Báo cáo": company KPI tiles (from
+  dashboard.get_employee_dashboard), open-exceptions + locked-periods cards,
+  monthly period totals (present/absent/OT/late minutes), Excel export (lazy
+  xlsx chunk). Month filter keeps only the selected period month.
+- All three degrade gracefully (friendly message) when the gege_hr closing /
+  dashboard backends are not shipped yet. Routes (`/hr/lock`, `/hr/exceptions`,
+  `/hr/reports`) already present.
+- `npm run build` green. Route bundles: HrLockView 9.79 kB, HrExceptionsView
+  7.18 kB, HrReportsView 7.34 kB, useAttendanceClosing 3.66 kB. No `gege_custom`
+  / `getOrderType` (real refs) / trader-role references introduced.
+
+## 2026-06-20 — Milestone-3: HR Admin CRUD (Employees / Users / Shifts / Attendance / Settings)
+- `api/index.js`: added `recalculateWorkSession` (`attendance.recalculate_work_session`,
+  plan v5 §10.2) for the admin manual recalc action.
+- New `useAdmin.js` singleton composable — fronts the standard-Frappe REST
+  helpers (getList/getDoc/createDoc/updateDoc/setValue/deleteDoc) for the
+  admin DocTypes: Employee directory (load + detail + save + status set),
+  User management (load + roles + enable/disable), Shift Type config (load +
+  save + delete), attendance admin (VN Work Session search + recalc) and the
+  Settings master catalogs (VN Work Location / VN Attendance Policy / Leave
+  Type / Holiday List). Every loader degrades gracefully with a friendly
+  Vietnamese message on permission/404 errors.
+- New reusable `Field.vue` (labelled form wrapper) + `.hr-input` utility class
+  in `style.css` for the admin edit forms (no form library, per plan §2.2).
+- `hrStatus.js`: admin status/label helpers — `employeeStatusBadge`,
+  `employeeStatusLabel`, `EMPLOYEE_STATUS_OPTIONS`, `userStatusBadge`,
+  `userStatusLabel`, `shiftTypeBadge`, `shiftTypeSummary`.
+- `HrEmployeesView` — directory: search-by-name + status filter, summary tiles,
+  card list; detail modal → edit mode (status, HR info, VN check-in flags).
+- `HrUsersView` — list (excludes Guest/Administrator), search + enabled filter,
+  lazy-expanded role chips (Has Role child table), enable/disable toggle.
+- `HrShiftsView` — Shift Type list + summary tiles; create/edit modal exposing
+  the VN custom fields (overnight, check-in/out windows, OT settings); delete.
+- `HrAttendanceAdminView` — search VN Work Session by employee/date, per-session
+  metrics, manual "Tính lại" via `recalculate_work_session`.
+- `HrSettingsView` — master-catalog browser + "Tải lại metadata" button that
+  force-invalidates `useHrMetadata` (plan §8.4 manual refresh).
+- All degrade gracefully (friendly message) when the gege_hr backend / VN
+  Work Session DocType is not shipped yet.
+- `npm run build` green. Route bundles: HrEmployeesView 9.33 kB,
+  HrShiftsView 9.91 kB, HrUsersView 4.60 kB, HrAttendanceAdminView 4.83 kB,
+  HrSettingsView 3.01 kB, useAdmin 6.17 kB. No `gege_custom` / `getOrderType`
+  (real refs) / trader-role references introduced.

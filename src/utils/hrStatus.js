@@ -453,3 +453,179 @@ export function canReviewAction(status, action) {
     default: return false
   }
 }
+
+// ---------------------------------------------------------------------------
+// Monthly Attendance Period helpers (doctype-design §16 / plan v5 §10.2).
+// Status: Draft / Generated / Locked / Unlocked.
+// ---------------------------------------------------------------------------
+
+/** Normalise a VN Monthly Attendance Period status string. */
+export function periodStatus(period) {
+  return period.status || ''
+}
+
+/** Vietnamese label for a period status. */
+export function periodStatusLabel(period) {
+  const s = String(periodStatus(period)).toLowerCase()
+  if (s === 'draft') return 'Nháp'
+  if (s === 'generated') return 'Đã tạo công'
+  if (s === 'locked') return 'Đã chốt'
+  if (s === 'unlocked') return 'Đã mở khóa'
+  return periodStatus(period) || '—'
+}
+
+/** Period status → badge classes for StatusBadge. */
+export function periodBadgeStatus(period) {
+  return periodStatus(period) || 'Draft'
+}
+
+/**
+ * Whether a period status allows a given closing action.
+ *  - lock   → only from Generated / Unlocked (not already Locked, not Draft)
+ *  - unlock → only from Locked (HR Manager)
+ *  - detail → always (view per-employee lines)
+ */
+export function canPeriodAction(status, action) {
+  const s = String(status || '').toLowerCase().replace(/[\s_]/g, '')
+  switch (action) {
+    case 'lock': return s === 'generated' || s === 'unlocked'
+    case 'unlock': return s === 'locked'
+    case 'detail': return true
+    default: return false
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Attendance Exception helpers (doctype-design §11 / plan v5 §2.6.7).
+// Exception type: Missing Check-in / Missing Check-out / Excess OT /
+//   Shift Overlap / Invalid GPS / Duplicate Log / Excess Work Hours /
+//   Policy Violation / Manual Flag.
+// Status: Open / In Progress / Resolved / Ignored / Escalated.
+// ---------------------------------------------------------------------------
+
+/** Vietnamese label for a VN Attendance Exception `exception_type`. */
+export function exceptionTypeLabel(type) {
+  const t = String(type || '').toLowerCase()
+  const map = {
+    'missing check-in': 'Thiếu giờ vào',
+    'missing check-out': 'Thiếu giờ ra',
+    'excess ot': 'OT quá mức',
+    'shift overlap': 'Trùng ca',
+    'invalid gps': 'GPS không hợp lệ',
+    'duplicate log': 'Log trùng',
+    'excess work hours': 'Quá giờ làm',
+    'policy violation': 'Vi phạm quy định',
+    'manual flag': 'Đánh dấu thủ công',
+  }
+  return map[t] || type || 'Lỗi công'
+}
+
+/** Vietnamese label for an exception status. */
+export function exceptionStatusLabel(status) {
+  const s = String(status || '').toLowerCase()
+  const map = {
+    open: 'Mở',
+    'in progress': 'Đang xử lý',
+    resolved: 'Đã xử lý',
+    ignored: 'Đã bỏ qua',
+    escalated: 'Đã leo thang',
+  }
+  return map[s] || status || '—'
+}
+
+/** Exception status → badge status for StatusBadge. */
+export function exceptionBadgeStatus(status) {
+  return status || 'Open'
+}
+
+/** Exception severity → badge classes (overrides the generic mapping). */
+export function exceptionSeverityBadge(severity) {
+  const s = String(severity || '').toLowerCase()
+  if (s === 'critical') return 'bg-red-500/20 text-red-400'
+  if (s === 'high') return 'bg-red-500/20 text-red-400'
+  if (s === 'medium') return 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+  if (s === 'low') return 'bg-sky-500/20 text-sky-400'
+  return 'bg-gray-500/20 text-gray-400'
+}
+
+/** Whether an exception can still be acted on (not yet Resolved/Ignored). */
+export function exceptionIsResolvable(exc) {
+  const s = String(exc.status || '').toLowerCase()
+  return s === 'open' || s === 'in progress' || s === 'escalated'
+}
+
+/** Exception status filter options for the admin list. */
+export const EXCEPTION_STATUS_OPTIONS = [
+  { value: '', label: 'Tất cả' },
+  { value: 'Open', label: 'Mở' },
+  { value: 'In Progress', label: 'Đang xử lý' },
+  { value: 'Escalated', label: 'Đã leo thang' },
+  { value: 'Resolved', label: 'Đã xử lý' },
+  { value: 'Ignored', label: 'Đã bỏ qua' },
+]
+
+/** Resolution-type options for resolving/ignoring an exception. */
+export const EXCEPTION_RESOLUTION_OPTIONS = [
+  { value: 'Manual Override', label: 'Ghi đè thủ công' },
+  { value: 'Correction Request', label: 'Yêu cầu điều chỉnh' },
+  { value: 'Recalculate', label: 'Tính lại công' },
+  { value: 'Auto Correct', label: 'Sửa tự động' },
+  { value: 'Ignore', label: 'Bỏ qua' },
+]
+
+// ---------------------------------------------------------------------------
+// HR admin (Milestone-3 CRUD) — Employee / User / Shift Type labels.
+// ---------------------------------------------------------------------------
+
+/** Employee status → badge classes. */
+export function employeeStatusBadge(status) {
+  const s = String(status || '').toLowerCase()
+  if (s === 'active') return 'bg-emerald-500/20 text-emerald-400'
+  if (s === 'inactive') return 'bg-gray-500/20 text-gray-400'
+  if (s === 'left' || s === 'terminated') return 'bg-red-500/20 text-red-400'
+  if (s === 'suspended') return 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+  return hrStatusBadge(status)
+}
+
+export function employeeStatusLabel(status) {
+  const s = String(status || '').toLowerCase()
+  if (s === 'active') return 'Đang làm việc'
+  if (s === 'inactive') return 'Ngừng làm việc'
+  if (s === 'left') return 'Đã nghỉ việc'
+  if (s === 'suspended') return 'Tạm ngưng'
+  return status || ''
+}
+
+export const EMPLOYEE_STATUS_OPTIONS = [
+  { value: '', label: 'Tất cả trạng thái' },
+  { value: 'Active', label: 'Đang làm việc' },
+  { value: 'Inactive', label: 'Ngừng làm việc' },
+  { value: 'Left', label: 'Đã nghỉ việc' },
+  { value: 'Suspended', label: 'Tạm ngưng' },
+]
+
+/** User enabled → badge classes. */
+export function userStatusBadge(enabled) {
+  return enabled
+    ? 'bg-emerald-500/20 text-emerald-400'
+    : 'bg-red-500/20 text-red-400'
+}
+
+export function userStatusLabel(enabled) {
+  return enabled ? 'Đang hoạt động' : 'Đã khoá'
+}
+
+/** Shift-type summary → boolean-overnight / OT-allowed pills. */
+export function shiftTypeBadge(shift) {
+  if (!shift) return 'bg-gray-500/20 text-gray-400'
+  if (shift.vn_is_overnight_shift) return 'bg-violet-500/20 text-violet-400'
+  return 'bg-sky-500/20 text-sky-400'
+}
+
+export function shiftTypeSummary(shift) {
+  if (!shift) return ''
+  const parts = []
+  if (shift.vn_is_overnight_shift) parts.push('Qua đêm')
+  if (shift.vn_allow_overtime_after_shift || shift.vn_allow_overtime_before_shift) parts.push('Có OT')
+  return parts.join(' · ') || 'Ca thường'
+}

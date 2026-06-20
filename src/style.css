@@ -115,4 +115,9 @@
   .app-select:focus {
     @apply border-indigo-600;
   }
+
+  /* Admin CRUD form input (HrEmployeesView / HrShiftsView edit forms). */
+  .hr-input {
+    @apply w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary placeholder:text-app-text-muted outline-none transition-colors focus:border-indigo-500/60;
+  }
 }
