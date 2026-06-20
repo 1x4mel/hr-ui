@@ -305,3 +305,47 @@ export async function getRoles() {
 
 // Initial pull on library load (optional, but helps avoid delay on first POST)
 initCsrfToken();
+
+// ---------------------------------------------------------------------------
+// gege_hr attendance API (plan v5 §10.2).
+// Each function maps 1:1 to a whitelisted backend method
+// `gege_hr.gege_hr.api.attendance.<fn>`. They degrade gracefully: callers
+// should treat network/PermissionError as "endpoint not shipped yet".
+// ---------------------------------------------------------------------------
+
+const ATT = 'gege_hr.gege_hr.api.attendance'
+
+/** GET today_status → { button_state, work_date, shift, times, geo, locked, message } */
+export function fetchTodayStatus(employee) {
+  return frappeCall(`${ATT}.today_status`, { employee })
+}
+
+/**
+ * POST mobile_checkin (plan v5 §8.6 / §5.3).
+ * Server enforces GPS anti-spoof, rate limit (1/3s/employee) and idempotency
+ * via `client_request_id`.
+ * @param {object} p
+ * @param {string} p.employee
+ * @param {number} p.latitude
+ * @param {number} p.longitude
+ * @param {number} p.gps_accuracy
+ * @param {string} p.client_request_id  UUID v4 for idempotency
+ * @param {string} [p.checkin_type]     'IN' | 'OUT' (omitted → server infers)
+ * @param {string} [p.work_location]
+ * @param {number} [p.distance_from_location]
+ * @param {string} [p.device_id]
+ * @param {string} [p.client_timestamp] ISO ms — used when syncing offline attempts
+ */
+export function mobileCheckin(p) {
+  return frappeCall(`${ATT}.mobile_checkin`, p)
+}
+
+/** GET my_logs(from, to) → list of attendance rows for the employee. */
+export function fetchMyLogs(employee, fromDate, toDate) {
+  return frappeCall(`${ATT}.my_logs`, { employee, from_date: fromDate, to_date: toDate })
+}
+
+/** GET my_monthly_summary(month) → { worked_days, late_count, overtime_hours, ... }. */
+export function fetchMyMonthlySummary(employee, month) {
+  return frappeCall(`${ATT}.my_monthly_summary`, { employee, month })
+}

@@ -39,6 +39,19 @@ export function formatDateFull(d) {
   return `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}:${pad(dt.getSeconds())}`
 }
 
+/** Format a datetime/iso/date+time value as HH:mm (portal local time). */
+export function formatTime(d) {
+  if (!d) return ''
+  let str = String(d)
+  if (str.includes(' ') && !str.includes('Z') && !str.includes('+')) {
+    str = str.replace(' ', 'T')
+  }
+  const dt = new Date(str)
+  if (Number.isNaN(dt.getTime())) return ''
+  const pad = v => String(v).padStart(2, '0')
+  return `${pad(dt.getHours())}:${pad(dt.getMinutes())}`
+}
+
 export function userName(email) {
   if (!email) return ''
   return email.split('@')[0]
