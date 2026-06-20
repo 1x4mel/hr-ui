@@ -153,11 +153,13 @@ import { useRoute, useRouter } from 'vue-router'
 import { logout } from '../api/index.js'
 import { useHrAuth } from '../composables/useHrAuth.js'
 import { useTheme } from '../composables/useTheme.js'
+import { useBadgeCounts } from '../composables/useBadgeCounts.js'
 
 const route = useRoute()
 const router = useRouter()
 const { user, roles, isEmployee, isManager, isHrUser, isHrManager, isPayrollUser, isPayrollManager, isAdmin, fetchUser } = useHrAuth()
 const { theme, toggleTheme } = useTheme()
+const { pendingApprovalCount, refresh: refreshBadges } = useBadgeCounts()
 
 const menuOpen = ref(false)
 const sidebarOpen = ref(false)
@@ -208,6 +210,7 @@ const navSections = computed(() => {
         { to: '/attendance/monthly', icon: '📅', label: 'Chấm công tháng' },
         { to: '/leave', icon: '🏖️', label: 'Nghỉ phép' },
         { to: '/overtime', icon: '⏰', label: 'Tăng ca' },
+        { to: '/correction', icon: '🛠️', label: 'Yêu cầu điều chỉnh' },
         { to: '/advance', icon: '💵', label: 'Ứng lương' },
         { to: '/payslips', icon: '🧾', label: 'Phiếu lương' },
         { to: '/profile', icon: '👤', label: 'Hồ sơ' },
@@ -221,7 +224,7 @@ const navSections = computed(() => {
       title: 'Quản lý',
       items: [
         { to: '/team/today', icon: '👥', label: 'Team hôm nay' },
-        { to: '/approvals', icon: '✅', label: 'Duyệt yêu cầu' },
+        { to: '/approvals', icon: '✅', label: 'Duyệt yêu cầu', badge: pendingApprovalCount.value },
         { to: '/team/schedule', icon: '🗓️', label: 'Lịch team' },
         { to: '/team/attendance', icon: '📋', label: 'Chấm công team' },
       ],
@@ -318,6 +321,8 @@ const primaryRoleLabel = computed(() => {
 
 onMounted(async () => {
   await fetchUser()
+  // Pull the pending-approval count for the sidebar badge (managers/admins).
+  refreshBadges()
 })
 
 async function handleLogout() {

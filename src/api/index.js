@@ -350,6 +350,34 @@ export function fetchMyMonthlySummary(employee, month) {
   return frappeCall(`${ATT}.my_monthly_summary`, { employee, month })
 }
 
+// ----- Correction requests (plan v5 §10.2 / doctype-design §12) -------------
+
+/**
+ * GET my_correction_requests(employee, from_date?, to_date?) → list of
+ * VN Attendance Correction Request rows. Row shape: { name, employee,
+ * employee_name, work_date, shift_instance, work_session, correction_type,
+ * current_checkin_time, current_checkout_time, requested_checkin_time,
+ * requested_checkout_time, reason, workflow_state, approver, approved_at }.
+ */
+export function fetchMyCorrectionRequests(employee, fromDate, toDate) {
+  return frappeCall(`${ATT}.my_correction_requests`, {
+    employee,
+    from_date: fromDate || '',
+    to_date: toDate || '',
+  })
+}
+
+/**
+ * POST submit_correction_request → { name, status, message }.
+ * @param {object} p { employee, work_date, correction_type, reason,
+ *                     shift_instance?, work_session?,
+ *                     current_checkin_time?, current_checkout_time?,
+ *                     requested_checkin_time?, requested_checkout_time?, attachment? }
+ */
+export function submitCorrectionRequest(p) {
+  return frappeCall(`${ATT}.submit_correction_request`, p)
+}
+
 // ---------------------------------------------------------------------------
 // gege_hr leave API (plan v5 §10.5).
 // Each function maps 1:1 to a whitelisted backend method
@@ -400,4 +428,170 @@ export function cancelLeaveDraftOrPending(name) {
 /** POST request_cancellation({ name, reason }) → { name, cancellation_request, status } */
 export function requestLeaveCancellation(name, reason) {
   return frappeCall(`${LEAVE}.request_cancellation`, { name, reason })
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr overtime API (plan v5 §10.4).
+// Each function maps 1:1 to a whitelisted backend method
+// `gege_hr.gege_hr.api.overtime.<fn>`. They degrade gracefully: callers
+// should treat network/PermissionError as "endpoint not shipped yet".
+// ---------------------------------------------------------------------------
+
+const OVERTIME = 'gege_hr.gege_hr.api.overtime'
+
+/**
+ * GET my_overtime_requests(employee, from_date?, to_date?) → list of OT requests.
+ * Row shape (VN Overtime Request, doctype-design §13): { name, employee,
+ * employee_name, work_date, overtime_type, from_datetime, to_datetime,
+ * requested_hours, approved_hours, actual_hours, workflow_state, reason }.
+ */
+export function fetchMyOvertimeRequests(employee, fromDate, toDate) {
+  return frappeCall(`${OVERTIME}.my_overtime_requests`, {
+    employee,
+    from_date: fromDate || '',
+    to_date: toDate || '',
+  })
+}
+
+/**
+ * POST submit_overtime_request → { name, status, message }.
+ * @param {object} p { employee, work_date, overtime_type, from_datetime,
+ *                     to_datetime, requested_hours, reason?, shift_instance?, work_session? }
+ */
+export function submitOvertimeRequest(p) {
+  return frappeCall(`${OVERTIME}.submit_overtime_request`, p)
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr shift API (plan v5 §10.3).
+// Each function maps 1:1 to a whitelisted backend method
+// `gege_hr.gege_hr.api.shift.<fn>`. They degrade gracefully: callers
+// should treat network/PermissionError as "endpoint not shipped yet".
+// ---------------------------------------------------------------------------
+
+const SHIFT = 'gege_hr.gege_hr.api.shift'
+
+/**
+ * GET my_schedule(employee, from_date?, to_date?) → list of VN Employee Shift
+ * Instance rows (doctype-design §6.3). Row shape: { name, employee,
+ * employee_name, work_date, shift_type, shift_type_name, planned_start,
+ * planned_end, status, vn_is_overnight_shift, vn_shift_duration_hours }.
+ * `status` ∈ Scheduled/Active/Completed/Cancelled/Skipped.
+ */
+export function fetchMySchedule(employee, fromDate, toDate) {
+  return frappeCall(`${SHIFT}.my_schedule`, {
+    employee,
+    from_date: fromDate || '',
+    to_date: toDate || '',
+  })
+}
+
+/**
+ * GET shift_type_options(employee?) → [{ name, shift_type_name, start_time,
+ *   end_time, vn_is_overnight_shift, vn_shift_duration_hours }].
+ * Used by schedule display + (later) shift-swap / preference forms.
+ */
+export function fetchShiftTypeOptions(employee) {
+  return frappeCall(`${SHIFT}.shift_type_options`, { employee: employee || '' })
+}
+
+/**
+ * GET attendance.team_daily_status (plan v5 §10.2 / §13) → the manager's team
+ * attendance snapshot for a given work date.
+ * @returns { total, present, late, absent, on_leave, not_checked_in, members: [] }
+ *   members[]: { name, employee_name, shift_type_name, status, checkin_time,
+ *                checkout_time, late_minutes, early_leave_minutes, work_date }
+ */
+export function fetchTeamDailyStatus(manager, date) {
+  return frappeCall(`${ATT}.team_daily_status`, {
+    manager: manager || '',
+    date: date || '',
+  })
+}
+
+/**
+ * GET attendance.team_attendance (plan v5 §10.2 / §13) → the manager's team
+ * attendance across a date range (typically a month/period). Each member row
+ * carries per-day presence so the manager can review the whole period at once.
+ * @returns {{ from_date, to_date, members: Array<{ name, employee_name,
+ *   days: Array<{ work_date, status, shift_type_name?, checkin_time?,
+ *   checkout_time?, late_minutes?, early_leave_minutes? }> }>,
+ *   summary: { present, late, absent, on_leave } }}
+ */
+export function fetchTeamAttendance(manager, fromDate, toDate) {
+  return frappeCall(`${ATT}.team_attendance`, {
+    manager: manager || '',
+    from_date: fromDate || '',
+    to_date: toDate || '',
+  })
+}
+
+/**
+ * GET shift.team_schedule (plan v5 §10.3 / §13) → the manager's team shift
+ * instances across a date range, grouped by member.
+ * @returns {{ from_date, to_date, members: Array<{ name, employee_name,
+ *   shifts: Array<{ work_date, shift_type_name, planned_start, planned_end,
+ *   status, is_overnight, work_location? }> }> }}
+ */
+export function fetchTeamSchedule(manager, fromDate, toDate) {
+  return frappeCall(`${SHIFT}.team_schedule`, {
+    manager: manager || '',
+    from_date: fromDate || '',
+    to_date: toDate || '',
+  })
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr approval API (plan v5 §10.6 — unified inbox).
+// Each function maps 1:1 to a whitelisted backend method
+// `gege_hr.gege_hr.api.approval.<fn>`. They degrade gracefully: callers
+// should treat network/PermissionError as "endpoint not shipped yet".
+// ---------------------------------------------------------------------------
+
+const APPROVAL = 'gege_hr.gege_hr.api.approval'
+
+/**
+ * GET approval.get_pending_approvals → pending requests grouped by type
+ * (plan v5 §10.6). When `request_type` is empty the backend returns ALL types.
+ *
+ * @param {object} p { approver, request_type?, date? }
+ *   request_type ∈ 'Leave Application' | 'Overtime Request' |
+ *                  'Attendance Correction Request' | 'Salary Advance' | '' (all)
+ * @returns {{ groups: Array<{ request_type, label, count, requests: [] }> }}
+ *   Each request row carries a normalised shape: { name, request_type,
+ *   employee, employee_name, work_date, from_date?, to_date?, leave_type?,
+ *   overtime_type?, correction_type?, requested_hours?, total_leave_days?,
+ *   reason, submitted_on, workflow_state, approver }.
+ */
+export function fetchPendingApprovals({ approver, requestType = '', date = '' } = {}) {
+  return frappeCall(`${APPROVAL}.get_pending_approvals`, {
+    approver: approver || '',
+    request_type: requestType || '',
+    date: date || '',
+  })
+}
+
+/**
+ * POST approval.approve_request → { name, request_type, status, message }.
+ * @param {object} p { name, request_type, comment? }
+ */
+export function approveRequest(p) {
+  return frappeCall(`${APPROVAL}.approve_request`, p)
+}
+
+/**
+ * POST approval.reject_request → { name, request_type, status, message }.
+ * @param {object} p { name, request_type, comment? }
+ */
+export function rejectRequest(p) {
+  return frappeCall(`${APPROVAL}.reject_request`, p)
+}
+
+/**
+ * POST approval.bulk_approve (plan v5 §10.6) →
+ *   { approved: Number, failed: Number, message }.
+ * @param {object} p { names: string[], request_type: string, comment? }
+ */
+export function bulkApprove(p) {
+  return frappeCall(`${APPROVAL}.bulk_approve`, p)
 }

@@ -75,3 +75,265 @@ export function approvalStateBadge(state) {
   if (s.includes('cancel')) return 'bg-gray-500/20 text-gray-400'
   return 'bg-sky-500/20 text-sky-400'
 }
+
+/**
+ * Human label for a VN Overtime Request `overtime_type` (doctype-design §13).
+ * Select options: Pre-shift \ Post-shift \ Holiday \ Custom.
+ */
+export function otTypeLabel(type) {
+  const t = String(type || '').toLowerCase()
+  if (t === 'pre-shift' || t === 'pre shift') return 'Trước ca'
+  if (t === 'post-shift' || t === 'post shift') return 'Sau ca'
+  if (t === 'holiday') return 'Ngày lễ'
+  if (t === 'custom') return 'Tùy chỉnh'
+  return type || 'OT'
+}
+
+/** Normalise a workflow_state / status string from an OT request row. */
+export function otRequestStatus(req) {
+  return req.workflow_state || req.status || req.vn_workflow_state || ''
+}
+
+/** Whether a Draft/Pending OT request can still be cancelled outright. */
+export function otIsCancellable(req) {
+  const s = String(otRequestStatus(req)).toLowerCase()
+  return s === 'draft' || s.includes('pending') || s === 'open'
+}
+
+// ---------------------------------------------------------------------------
+// Correction Request helpers (doctype-design §12).
+// ---------------------------------------------------------------------------
+
+/**
+ * Human label for a VN Attendance Correction Request `correction_type`
+ * (doctype-design §12). Select options: Missing IN \ Missing OUT \ Wrong Time \
+ * Remote Work \ Business Trip \ Device Error \ Manual Correction.
+ */
+export function correctionTypeLabel(type) {
+  const t = String(type || '').toLowerCase()
+  if (t === 'missing in') return 'Thiếu giờ vào'
+  if (t === 'missing out') return 'Thiếu giờ ra'
+  if (t === 'wrong time') return 'Sai giờ'
+  if (t === 'remote work') return 'Làm từ xa'
+  if (t === 'business trip') return 'Công tác'
+  if (t === 'device error') return 'Lỗi thiết bị'
+  if (t === 'manual correction') return 'Điều chỉnh thủ công'
+  return type || 'Điều chỉnh'
+}
+
+/** Correction request type options for the form (value → Vietnamese label). */
+export const CORRECTION_TYPE_OPTIONS = [
+  { value: 'Missing IN', label: 'Thiếu giờ vào' },
+  { value: 'Missing OUT', label: 'Thiếu giờ ra' },
+  { value: 'Wrong Time', label: 'Sai giờ' },
+  { value: 'Remote Work', label: 'Làm từ xa' },
+  { value: 'Business Trip', label: 'Công tác' },
+  { value: 'Device Error', label: 'Lỗi thiết bị' },
+  { value: 'Manual Correction', label: 'Điều chỉnh thủ công' },
+]
+
+/** Normalise the workflow_state / status string from a correction request row. */
+export function correctionStatus(req) {
+  return req.workflow_state || req.status || ''
+}
+
+/** Whether a Draft/Pending correction request can still be cancelled outright. */
+export function correctionIsCancellable(req) {
+  const s = String(correctionStatus(req)).toLowerCase()
+  return s === 'draft' || s.includes('pending') || s === 'open'
+}
+
+// ---------------------------------------------------------------------------
+// Shift Instance / My Schedule helpers (doctype-design §6.3 / plan v5 §10.3).
+// ---------------------------------------------------------------------------
+
+/** Normalise the status string from a VN Employee Shift Instance row. */
+export function shiftInstanceStatus(row) {
+  return row.status || row.vn_status || ''
+}
+
+/**
+ * Vietnamese display label for a shift-instance status.
+ * Select options: Scheduled \ Active \ Completed \ Cancelled \ Skipped.
+ */
+export function shiftStatusLabel(row) {
+  const s = String(shiftInstanceStatus(row)).toLowerCase()
+  if (s === 'scheduled') return 'Đã lên lịch'
+  if (s === 'active') return 'Đang làm'
+  if (s === 'completed') return 'Đã hoàn thành'
+  if (s === 'cancelled') return 'Đã huỷ'
+  if (s === 'skipped') return 'Bỏ qua'
+  return shiftInstanceStatus(row) || '—'
+}
+
+/** Icon for a shift-instance status. */
+export function shiftStatusIcon(row) {
+  const s = String(shiftInstanceStatus(row)).toLowerCase()
+  if (s === 'completed') return '✅'
+  if (s === 'active') return '🟢'
+  if (s === 'cancelled') return '⛔'
+  if (s === 'skipped') return '⏭️'
+  return '🗓️'
+}
+
+/** Whether the shift spans midnight (overnight). Falls back to time inference. */
+export function isOvernightShift(row) {
+  if (row.vn_is_overnight_shift) return true
+  // Infer from planned_start / planned_end (end on a later day, or end_time < start_time).
+  const a = row.planned_start ? Date.parse(row.planned_start) : NaN
+  const b = row.planned_end ? Date.parse(row.planned_end) : NaN
+  if (!isNaN(a) && !isNaN(b) && b <= a) return true
+  return false
+}
+
+/**
+ * Vietnamese weekday label for a `work_date` (YYYY-MM-DD). Parsed as UTC midnight
+ * so it is stable regardless of the device timezone (work_date is a portal-local
+ * Date, plan v5 §2.7).
+ */
+const WEEKDAYS_VI = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']
+export function weekdayLabel(workDate) {
+  if (!workDate) return ''
+  const d = new Date(`${workDate}T00:00:00Z`)
+  if (isNaN(d.getTime())) return ''
+  return WEEKDAYS_VI[d.getUTCDay()]
+}
+
+// ---------------------------------------------------------------------------
+// Approval inbox helpers (plan v5 §10.6 / §12 — unified inbox).
+// ---------------------------------------------------------------------------
+
+/** Canonical request-type strings the approval inbox groups by. */
+export const APPROVAL_REQUEST_TYPES = {
+  LEAVE: 'Leave Application',
+  OVERTIME: 'Overtime Request',
+  CORRECTION: 'Attendance Correction Request',
+  ADVANCE: 'Salary Advance',
+}
+
+/** Vietnamese label + icon for a unified-inbox request type. */
+const APPROVAL_TYPE_META = {
+  [APPROVAL_REQUEST_TYPES.LEAVE]: { label: 'Nghỉ phép', icon: '🏖️' },
+  [APPROVAL_REQUEST_TYPES.OVERTIME]: { label: 'Tăng ca', icon: '⏰' },
+  [APPROVAL_REQUEST_TYPES.CORRECTION]: { label: 'Điều chỉnh chấm công', icon: '🛠️' },
+  [APPROVAL_REQUEST_TYPES.ADVANCE]: { label: 'Ứng lương', icon: '💵' },
+}
+
+/** Human (Vietnamese) label for an approval request_type. */
+export function approvalTypeLabel(type) {
+  return (APPROVAL_TYPE_META[type] || {}).label || type || 'Yêu cầu'
+}
+
+/** Icon for an approval request_type. */
+export function approvalTypeIcon(type) {
+  return (APPROVAL_TYPE_META[type] || {}).icon || '✅'
+}
+
+/** Select options { value, label, icon } for the inbox type filter. */
+export const APPROVAL_TYPE_OPTIONS = Object.values(APPROVAL_REQUEST_TYPES).map(t => ({
+  value: t,
+  label: APPROVAL_TYPE_META[t].label,
+  icon: APPROVAL_TYPE_META[t].icon,
+}))
+
+/**
+ * Normalise the workflow_state / status from an approval-inbox request row.
+ * Pending rows may use "Pending" / "Open" / "Submitted" interchangeably.
+ */
+export function approvalRequestStatus(req) {
+  return req.workflow_state || req.status || req.vn_workflow_state || ''
+}
+
+/**
+ * Human-readable summary line for an inbox request (varies by type):
+ * date range / hours / amount + reason. Returns a short string for the card.
+ */
+export function approvalRequestSummary(req) {
+  const type = req.request_type
+  if (type === APPROVAL_REQUEST_TYPES.LEAVE) {
+    const f = req.from_date
+    const t = req.to_date
+    const range = f && t && f !== t ? `${f} → ${t}` : (f || t || '')
+    const days = req.total_leave_days ?? req.leave_days
+    return [range, days ? `${days} ngày` : ''].filter(Boolean).join(' · ')
+  }
+  if (type === APPROVAL_REQUEST_TYPES.OVERTIME) {
+    const hours = req.requested_hours ?? req.approved_hours
+    return [otTypeLabel(req.overtime_type), hours ? `${hours}h` : '']
+      .filter(Boolean).join(' · ')
+  }
+  if (type === APPROVAL_REQUEST_TYPES.CORRECTION) {
+    return correctionTypeLabel(req.correction_type)
+  }
+  if (type === APPROVAL_REQUEST_TYPES.ADVANCE) {
+    const amt = req.advance_amount ?? req.amount
+    return amt ? `${Number(amt).toLocaleString('vi-VN')} đ` : ''
+  }
+  return req.work_date || ''
+}
+
+// ---------------------------------------------------------------------------
+// Team daily-status helpers (plan v5 §10.2 / §13).
+// ---------------------------------------------------------------------------
+
+/**
+ * Normalise the per-member attendance status from a team_daily_status row.
+ * Backend returns a raw `status` string (Present / Absent / Late / On Leave /
+ * Half Day / Not Checked In / Week Off). We coerce to a stable token.
+ */
+export function teamMemberStatus(member) {
+  const s = String(member.status || member.attendance_status || '').toLowerCase()
+  if (!s) return member.checked_in ? 'Present' : 'Not Checked In'
+  if (s.includes('present') || s === 'present') return 'Present'
+  if (s.includes('absent')) return 'Absent'
+  if (s.includes('late')) return 'Late'
+  if (s.includes('leave') || s.includes('half')) return 'On Leave'
+  if (s.includes('week off') || s.includes('off')) return 'Week Off'
+  if (s.includes('not checked') || s.includes('missing')) return 'Not Checked In'
+  return member.status || 'Present'
+}
+
+/** Vietnamese label for a team-member status token. */
+export function teamMemberStatusLabel(member) {
+  const t = teamMemberStatus(member)
+  switch (t) {
+    case 'Present': return 'Đi làm'
+    case 'Absent': return 'Vắng'
+    case 'Late': return 'Đi muộn'
+    case 'On Leave': return 'Nghỉ phép'
+    case 'Half Day': return 'Nửa ngày'
+    case 'Week Off': return 'Nghỉ tuần'
+    case 'Not Checked In': return 'Chưa chấm công'
+    default: return t
+  }
+}
+
+/** Map a team-member status token to a badge status for StatusBadge. */
+export function teamMemberBadgeStatus(member) {
+  const t = teamMemberStatus(member)
+  switch (t) {
+    case 'Present': return 'On Time'
+    case 'Late': return 'Late'
+    case 'Absent': return 'Absent'
+    case 'On Leave': return 'Leave'
+    case 'Half Day': return 'Leave'
+    case 'Week Off': return 'Holiday'
+    case 'Not Checked In': return 'Missing'
+    default: return t
+  }
+}
+
+/** Icon for a team-member status token. */
+export function teamMemberStatusIcon(member) {
+  const t = teamMemberStatus(member)
+  switch (t) {
+    case 'Present': return '🟢'
+    case 'Late': return '⏰'
+    case 'Absent': return '🔴'
+    case 'On Leave': return '🏖️'
+    case 'Half Day': return '🌗'
+    case 'Week Off': return '🛌'
+    case 'Not Checked In': return '⏳'
+    default: return '👤'
+  }
+}

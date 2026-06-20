@@ -112,6 +112,17 @@
                   <span v-if="row.has_leave" class="text-violet-400">Có phép</span>
                   <span v-if="row.need_review" class="text-amber-500">Cần xem xét</span>
                 </div>
+
+                <!-- Correction request entry (plan: tap a Work-Session row → "Yêu cầu điều chỉnh") -->
+                <div class="mt-1.5">
+                  <button
+                    type="button"
+                    class="text-[11px] text-indigo-500 hover:text-indigo-400 font-medium"
+                    @click="requestCorrection(row)"
+                  >
+                    🛠️ Yêu cầu điều chỉnh
+                  </button>
+                </div>
               </div>
 
               <!-- Payable day -->
@@ -137,6 +148,7 @@
  * useCheckIn. Degrades gracefully if the gege_hr backend is not shipped yet.
  */
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import PageHeader from '../components/PageHeader.vue'
 import EmptyState from '../components/EmptyState.vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
@@ -150,6 +162,7 @@ import { formatQty, formatTime } from '../utils/format.js'
 import { attendanceRowStatus } from '../utils/hrStatus.js'
 import { exportToExcel } from '../utils/excelExport.js'
 
+const router = useRouter()
 const { employee } = useHrAuth()
 const notify = useNotify()
 const { loadMyLogs, loadMonthlySummary } = useCheckIn()
@@ -186,6 +199,25 @@ function monthRange() {
 
 function rowStatus(row) {
   return attendanceRowStatus(row)
+}
+
+/**
+ * Open the correction-request form pre-filled from this Work-Session row
+ * (plan: entry from a Work-Session row → "Yêu cầu điều chỉnh"). Carries the
+ * work date, shift/work-session links and current check-in/out times so the
+ * employee only fills in the requested change + reason.
+ */
+function requestCorrection(row) {
+  router.push({
+    path: '/correction/new',
+    query: {
+      work_date: row.work_date || '',
+      shift_instance: row.shift_instance || '',
+      work_session: row.name || row.work_session || '',
+      current_checkin_time: row.actual_checkin || '',
+      current_checkout_time: row.actual_checkout || '',
+    },
+  })
 }
 
 function otHours(row) {
