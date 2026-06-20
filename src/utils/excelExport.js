@@ -2,11 +2,15 @@
  * SheetJS (xlsx) wrapper for Excel/CSV export. Plan v5 §8.5.
  * Frontend-only export for reports (attendance, payroll) and bank export.
  *
- *   exportToExcel(rows, [{ header: 'Mã NV', key: 'employee_code' }, ...], 'bang-cong-06-2026')
+ *   await exportToExcel(rows, [{ header: 'Mã NV', key: 'employee_code' }, ...], 'bang-cong-06-2026')
+ *
+ * The `xlsx` dependency is dynamically imported on first call so it is split
+ * into a lazy chunk and does not bloat the route bundles that merely link the
+ * export button.
  */
-import * as XLSX from 'xlsx'
+export async function exportToExcel(rows, columns, filename = 'export', { sheetName = 'Sheet1', format = 'xlsx' } = {}) {
+  const XLSX = await import('xlsx')
 
-export function exportToExcel(rows, columns, filename = 'export', { sheetName = 'Sheet1', format = 'xlsx' } = {}) {
   const data = (rows || []).map(row => {
     const out = {}
     ;(columns || []).forEach(col => {

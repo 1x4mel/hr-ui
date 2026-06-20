@@ -45,6 +45,26 @@ export function shiftStatusBadge(status) {
   return hrStatusBadge(status)
 }
 
+/**
+ * Derive a human-readable status string for a Work Session / attendance row
+ * (plan v5 Work Session fields). Priority: absent → leave → need-review →
+ * missing logs → late/early-leave → on-time. The returned string maps to the
+ * semantic palette above via hrStatusBadge().
+ *
+ * @param {object} row  a my_logs Work Session row
+ * @returns {string}    display status label
+ */
+export function attendanceRowStatus(row) {
+  if (!row) return ''
+  if (row.absent) return 'Absent'
+  if (row.has_leave) return 'Leave'
+  if (row.need_review) return 'Need Review'
+  if (row.missing_checkin || row.missing_checkout) return 'Missing'
+  if ((row.late_minutes ?? 0) > 0 || (row.early_leave_minutes ?? 0) > 0) return 'Late'
+  if ((row.regular_hours ?? 0) > 0 || (row.total_actual_hours ?? 0) > 0) return 'On Time'
+  return ''
+}
+
 /** Approval workflow state → badge classes. */
 export function approvalStateBadge(state) {
   if (!state) return 'bg-gray-500/20 text-gray-400'
