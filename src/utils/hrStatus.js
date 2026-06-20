@@ -337,3 +337,119 @@ export function teamMemberStatusIcon(member) {
     default: return '👤'
   }
 }
+
+// ---------------------------------------------------------------------------
+// Payroll — VN Payroll Review Period / Line + Salary Slip (plan v5 §10.8,
+// doctype-design §20-21). Milestone-3.
+// ---------------------------------------------------------------------------
+
+/** VN Payroll Review Period status flow (doctype-design §20). */
+export const PAYROLL_REVIEW_STATUSES = [
+  'Draft', 'Calculated', 'Approved', 'Slips Generated', 'Published', 'Cancelled',
+]
+
+/** VN Payroll Review Line status tokens (doctype-design §21). */
+export const PAYROLL_LINE_STATUSES = ['Draft', 'Confirmed', 'Adjusted', 'Approved']
+
+/**
+ * Map a payroll-review-period status to a VN label.
+ * @param {string} status
+ */
+export function payrollPeriodStatusLabel(status) {
+  const s = String(status || '').toLowerCase().replace(/[\s_]/g, '')
+  switch (s) {
+    case 'draft': return 'Nháp'
+    case 'calculated': return 'Đã tính'
+    case 'approved': return 'Đã duyệt'
+    case 'slipsgenerated': return 'Đã tạo phiếu'
+    case 'published': return 'Đã phát hành'
+    case 'cancelled': return 'Đã hủy'
+    default: return status || '—'
+  }
+}
+
+/** Map a payroll-review-period status to a StatusBadge status token. */
+export function payrollPeriodBadgeStatus(status) {
+  const s = String(status || '').toLowerCase().replace(/[\s_]/g, '')
+  switch (s) {
+    case 'published': return 'Published'
+    case 'approved':
+    case 'slipsgenerated': return 'Approved'
+    case 'calculated': return 'Calculated'
+    case 'cancelled': return 'Cancelled'
+    case 'draft':
+    default: return 'Draft'
+  }
+}
+
+/**
+ * Map a VN Payroll Review Line status to a VN label (doctype-design §21).
+ * @param {string} status
+ */
+export function payrollLineStatusLabel(status) {
+  const s = String(status || '').toLowerCase()
+  switch (s) {
+    case 'draft': return 'Chưa chốt'
+    case 'confirmed': return 'Đã chốt'
+    case 'adjusted': return 'Đã chỉnh'
+    case 'approved': return 'Đã duyệt'
+    default: return status || '—'
+  }
+}
+
+/** Map a review-line status to a StatusBadge status token. */
+export function payrollLineBadgeStatus(status) {
+  const s = String(status || '').toLowerCase()
+  switch (s) {
+    case 'approved': return 'Approved'
+    case 'confirmed':
+    case 'adjusted': return 'Calculated'
+    case 'draft':
+    default: return 'Draft'
+  }
+}
+
+/** Payslip (Salary Slip) status → StatusBadge token. */
+export function payslipBadgeStatus(status) {
+  const s = String(status || '').toLowerCase()
+  if (s === 'submitted' || s === 'paid' || s === 'published') return 'Paid'
+  if (s === 'draft' || s === 'open') return 'Draft'
+  if (s === 'cancelled') return 'Cancelled'
+  return status || ''
+}
+
+/** Payslip status → VN label. */
+export function payslipStatusLabel(status) {
+  const s = String(status || '').toLowerCase()
+  switch (s) {
+    case 'submitted': return 'Đã chốt'
+    case 'draft': return 'Nháp'
+    case 'cancelled': return 'Đã hủy'
+    case 'paid': return 'Đã thanh toán'
+    default: return status || '—'
+  }
+}
+
+/** Build a "MM/YYYY" label from a payroll period row. */
+export function payrollMonthLabel(period) {
+  if (!period) return ''
+  const m = period.payroll_month || ''
+  const y = period.payroll_year || ''
+  return `${m}/${y}`.trim()
+}
+
+/**
+ * Whether a payroll-review-period status allows a given action.
+ * Used to gate buttons in PayrollReviewView.
+ */
+export function canReviewAction(status, action) {
+  const s = String(status || '').toLowerCase().replace(/[\s_]/g, '')
+  switch (action) {
+    case 'calculate': return s === 'draft'
+    case 'approve': return s === 'calculated'
+    case 'generate': return s === 'approved'
+    case 'publish': return s === 'slipsgenerated'
+    case 'export': return s === 'approved' || s === 'slipsgenerated' || s === 'published'
+    default: return false
+  }
+}

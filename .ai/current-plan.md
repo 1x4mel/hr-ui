@@ -18,13 +18,13 @@ Tracks the active phase + what's next.
 - Profile (Employee) — `ProfileView` (identity + HR info + leave balances + account) ✅
 - Team Schedule (Manager) — `TeamScheduleView` + `shift.team_schedule` ✅
 - Team Attendance (Manager) — `TeamAttendanceView` + `attendance.team_attendance` ✅
+- Milestone-3 Payroll — `PayrollPeriodsView` + `PayrollReviewView` + `PayrollExportView` + `usePayroll` + `payroll.*` API ✅
+- Milestone-3 Payslips (Employee) — `PayslipsView` + `PayslipDetailView` ✅
 
 ## In progress / next (Milestone-3 — HR Closing & Payroll)
 Remaining features, in suggested order:
-1. **Payroll periods / review / export** — `PayrollPeriodsView`, `PayrollReviewView`, `PayrollExportView`.
-2. **HR admin** — `HrLockView` (monthly lock/unlock), `HrExceptionsView`, `HrReportsView`.
-3. **Payslips** (Employee) — `PayslipsView`, `PayslipDetailView`.
-4. **HR settings / employees / users / shifts / attendance admin** — admin CRUD views.
+1. **HR admin** — `HrLockView` (monthly lock/unlock), `HrExceptionsView`, `HrReportsView`.
+2. **HR settings / employees / users / shifts / attendance admin** — admin CRUD views.
 
 ## Backend dependency note
 The above `gege_hr` endpoints are specced in `hr-ui-plan-v5.md` §10 but may not all be shipped yet. Each view MUST degrade gracefully (friendly message when API 404s), mirroring `AttendanceView`/`MonthlyAttendanceView`/`LeaveView`.

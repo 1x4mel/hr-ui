@@ -595,3 +595,111 @@ export function rejectRequest(p) {
 export function bulkApprove(p) {
   return frappeCall(`${APPROVAL}.bulk_approve`, p)
 }
+
+// ---------------------------------------------------------------------------
+// gege_hr payroll API (plan v5 §10.8 — Milestone-3 Closing & Payroll).
+// Each function maps 1:1 to a whitelisted backend method
+// `gege_hr.gege_hr.api.payroll.<fn>`. They degrade gracefully: callers
+// should treat network/PermissionError as "endpoint not shipped yet".
+// ---------------------------------------------------------------------------
+
+const PAYROLL = 'gege_hr.gege_hr.api.payroll'
+
+/**
+ * GET payroll.periods (plan v5 §10.8) → list of VN Payroll Review Period rows.
+ * Row shape (doctype-design §20): { name, company, payroll_month, payroll_year,
+ *   from_date, to_date, attendance_period, status, total_employees,
+ *   total_gross_pay, total_deductions, total_net_pay, payroll_entry }.
+ * `status` ∈ Draft/Calculated/Approved/Slips Generated/Published/Cancelled.
+ * @param {object} p { company?, year? }
+ */
+export function fetchPayrollPeriods({ company = '', year = '' } = {}) {
+  return frappeCall(`${PAYROLL}.periods`, { company: company || '', year: year || '' })
+}
+
+/**
+ * POST payroll.create_payroll_review → { name, status, message }.
+ * Creates a Draft VN Payroll Review Period from a locked attendance period.
+ * @param {object} p { company, payroll_month, payroll_year, from_date, to_date, attendance_period }
+ */
+export function createPayrollReview(p) {
+  return frappeCall(`${PAYROLL}.create_payroll_review`, p)
+}
+
+/**
+ * POST payroll.calculate_payroll_review → { name, status, total_employees,
+ *   total_gross_pay, total_deductions, total_net_pay, message }.
+ * Computes each VN Payroll Review Line (status → Calculated).
+ * @param {object} p { name }
+ */
+export function calculatePayrollReview(name) {
+  return frappeCall(`${PAYROLL}.calculate_payroll_review`, { name })
+}
+
+/**
+ * GET payroll.review_detail (plan v5 §10.8) → full review for a period.
+ * @param {object} p { name }
+ * @returns {{ period: object, lines: Array }} where `period` is the
+ *   VN Payroll Review Period row and `lines` are VN Payroll Review Line rows
+ *   (doctype-design §21): { name, employee, employee_name, department, branch,
+ *   company, status, base_salary, payable_days, regular_hours, overtime_hours,
+ *   overtime_amount, night_allowance_amount, allowance_amount, late_penalty_amount,
+ *   unpaid_leave_deduction, salary_advance_deduction, other_deduction,
+ *   gross_pay, total_deduction, net_pay, salary_slip }.
+ */
+export function fetchPayrollReviewDetail(name) {
+  return frappeCall(`${PAYROLL}.review_detail`, { name })
+}
+
+/**
+ * POST payroll.approve_review → { name, status, message }.
+ * Approves the review (all lines must be Confirmed/Approved first).
+ * @param {object} p { name, comment? }
+ */
+export function approvePayrollReview(p) {
+  return frappeCall(`${PAYROLL}.approve_review`, p)
+}
+
+/**
+ * POST payroll.generate_salary_slips → { generated: Number, message }.
+ * @param {object} p { name }
+ */
+export function generateSalarySlips(name) {
+  return frappeCall(`${PAYROLL}.generate_salary_slips`, { name })
+}
+
+/**
+ * POST payroll.publish_payslips → { published: Number, message }.
+ * Marks payslips vn_employee_visible + fires `payroll_published` event.
+ * @param {object} p { name }
+ */
+export function publishPayslips(name) {
+  return frappeCall(`${PAYROLL}.publish_payslips`, { name })
+}
+
+/**
+ * GET payroll.my_payslips (plan v5 §10.8) → the employee's published payslips.
+ * @param {object} p { employee, from_date?, to_date? }
+ * @returns Array of payslip rows: { name, start_date, end_date, posting_date,
+ *   gross_pay, total_deduction, net_pay, payroll_month, payroll_year,
+ *   vn_payable_days, vn_regular_hours, vn_overtime_hours, status }.
+ */
+export function fetchMyPayslips(employee, fromDate, toDate) {
+  return frappeCall(`${PAYROLL}.my_payslips`, {
+    employee,
+    from_date: fromDate || '',
+    to_date: toDate || '',
+  })
+}
+
+/**
+ * GET payroll.payslip_detail (plan v5 §10.8) → one payslip with VN breakdown.
+ * @param {object} p { name }
+ * @returns { name, employee, employee_name, start_date, end_date, gross_pay,
+ *   total_deduction, net_pay, status, earnings: [], deductions: [],
+ *   vn_payable_days, vn_regular_hours, vn_overtime_hours, vn_night_overtime_hours,
+ *   vn_late_penalty_amount, vn_overtime_amount, vn_salary_advance_deduction }
+ */
+export function fetchPayslipDetail(name) {
+  return frappeCall(`${PAYROLL}.payslip_detail`, { name })
+}

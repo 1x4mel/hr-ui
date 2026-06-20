@@ -179,3 +179,39 @@ Chronological log of completed work. Newest at bottom.
 - `npm run build` green. Route bundles: `TeamScheduleView` ~7 kB,
   `TeamAttendanceView` 6.4 kB. No `gege_custom` / `getOrderType` / trader-role
   references introduced.
+
+## 2026-06-20 — Milestone-3: Payroll (Closing) + Employee Payslips
+- `api/index.js`: added a PAYROLL section (10 RPC wrappers under
+  `gege_hr.gege_hr.api.payroll.*` per plan v5 §10.8): `periods`,
+  `create_payroll_review`, `calculate_payroll_review`, `review_detail`,
+  `approve_review`, `generate_salary_slips`, `publish_payslips`,
+  `my_payslips`, `payslip_detail`.
+- New `usePayroll.js` singleton composable: two concerns — payroll
+  user/manager (periods list, review detail, calculate/approve/generate/publish
+  with auto-refresh) and employee (own payslips list + single detail). Normalises
+  both `{period, lines}` and flat/`employees` review payloads.
+- `hrStatus.js`: payroll helpers — `PAYROLL_REVIEW_STATUSES`,
+  `PAYROLL_LINE_STATUSES`, `payrollPeriodStatusLabel`, `payrollPeriodBadgeStatus`,
+  `payrollLineStatusLabel`, `payrollLineBadgeStatus`, `payslipBadgeStatus`,
+  `payslipStatusLabel`, `payrollMonthLabel`, `canReviewAction(status, action)`
+  gating the Draft→Calculated→Approved→Slips Generated→Published flow.
+- `PayrollPeriodsView` — payroll "Kỳ lương": year filter, 4 summary tiles,
+  period cards (month, date range, status badge, net-pay + head-count, links to
+  review/export). Degrades gracefully.
+- `PayrollReviewView` — payroll "Tính lương": loads `?period=`, shows period
+  totals (StatTile/SummaryCard), status-gated action bar (Tính/Duyệt/Tạo phiếu/
+  Phát hành/Export) and per-employee VN Payroll Review Line table (công, OT,
+  thu nhập, khấu trừ, thực lĩnh, line status). Degrades gracefully.
+- `PayrollExportView` — payroll "Export ngân hàng": loads review detail,
+  Excel/CSV (SheetJS) export of the net-pay list (client-side, lazy xlsx chunk),
+  status-gated; preview table. Degrades gracefully.
+- `PayslipsView` — employee "Phiếu lương": list of published payslips (month,
+  status, net pay, VN công/giờ/OT chips), links to detail; non-employee empty
+  state. Degrades gracefully.
+- `PayslipDetailView` — employee payslip detail: net-pay highlight, VN công &
+  hours, earnings, deductions (incl. VN late-penalty + salary-advance), totals.
+  Routes (`/payroll/*`, `/payslips`, `/payslips/:name`) already present.
+- `npm run build` green. Route bundles: PayrollReviewView 6.45 kB,
+  PayrollExportView 5.04 kB, PayrollPeriodsView 4.37 kB, PayslipDetailView 5.93 kB,
+  PayslipsView 3.62 kB, usePayroll 2.64 kB. No `gege_custom` / `getOrderType`
+  (real refs) / trader-role references introduced.
