@@ -2,9 +2,19 @@
 
 ## Commands
 - Install:   `npm install`
-- Dev:       `npm run dev` (port 5174)
+- Dev:       `npm run dev` (port 5174, proxies to Frappe backend)
 - Build:     `npm run build`
 - Preview:   `npm run preview`
+
+## Backend (Frappe bench)
+- Bench dir:        `/home/frappe/frappe-bench` (run bench commands as user `frappe`)
+- Start backend:    `su - frappe -c 'cd /home/frappe/frappe-bench && bench start'` → web :8000, socketio :9000
+- Restart/stop:     bench is a foreground honcho stack; stop with the owning terminal / pkill
+- Browser login:    http://localhost:8000  — `Administrator` / `Gege128`
+- Site:             `erp.local` (default_site; also resolves via `/etc/hosts` → 127.0.0.1)
+- Installed apps:   frappe 15.112.0, erpnext 15.112.0, hrms 15.61.0
+- DB:               MariaDB 10.6 (root password `Gege128`); Redis on 6379 (DB1 cache / DB2 queue / DB3 socketio)
+- gege_hr:          Installed (2026-06-20) at `apps/gege_hr`, registered on site `erp.local`. Ships `gege_hr.gege_hr.api.auth.me` (see `.ai/project-context.md`). Separate git repo; out-of-scope for this frontend repo.
 
 ## Rules
 - Frontend-only repo. Backend lives in the separate `gege_hr` Frappe app — do not create backend files here.
