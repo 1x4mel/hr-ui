@@ -164,6 +164,7 @@
  * Degrades gracefully if the gege_hr approval backend is not shipped yet.
  */
 import { ref, computed, onMounted } from 'vue'
+import { useHrRealtime } from '../composables/useHrRealtime.js'
 import PageHeader from '../components/PageHeader.vue'
 import EmptyState from '../components/EmptyState.vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
@@ -180,7 +181,8 @@ import {
   approvalRequestSummary,
 } from '../utils/hrStatus.js'
 
-const { user } = useHrAuth()
+const { user, employee } = useHrAuth()
+const { onApprovals } = useHrRealtime()
 const notify = useNotify()
 const {
   groups,
@@ -344,6 +346,13 @@ async function onBulkApprove() {
   clearSelection()
   await refreshBadge()
 }
+
+// Live refresh: when a new request lands for this manager, reload the inbox
+// and the shell badge (plan v5 §14). No-op if the manager has no employee id.
+onApprovals(employee.value?.name, () => {
+  refresh()
+  refreshBadge()
+})
 
 onMounted(() => {
   refresh()

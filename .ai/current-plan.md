@@ -26,9 +26,9 @@ Tracks the active phase + what's next.
 - **Device Sync UI** — `useDevice` (list/sync/upload, graceful degrade) + `HrDevicesView` (device directory + status, on-demand sync, manual log upload) + `device.*` API surface + route `/hr/devices` + HR Admin sidebar entry; device status/label helpers in `hrStatus.js` + device domain constants in `constants.js` ✅
 
 ## Next (Milestone-3 polish / Phase 2+ business)
-All planned Milestone-3 HR admin views + the notification shell + device sync UI are now built. Remaining roadmap items:
+All planned Milestone-3 HR admin views, the notification shell, the device sync UI, and **all realtime Socket.IO HR channels** (plan v5 §14) are now wired. Remaining roadmap items:
 1. **Payroll review flow** end-to-end once `gege_hr` backend ships (wire to live data).
-2. Realtime Socket.IO HR channel subscriptions for the remaining channels (`approvals:{manager_id}`, `team:{manager_id}`, `payroll:{company}`) — infra copied + personal notification channel wired; the rest deferred.
+2. ~~Realtime Socket.IO HR channels~~ ✅ — `approvals:{manager_id}`, `team:{manager_id}`, `payroll:{company}` now subscribed via `useHrRealtime` (see task-log 2026-06-21).
 3. Optional full-page Notifications view (`/notifications`) if the dropdown inbox is outgrown (routes currently fixed at 28).
 4. Device CRUD (create/edit VN Attendance Device) — current view is sync + read-only list + manual upload; full device master editing deferred.
 

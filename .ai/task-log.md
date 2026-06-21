@@ -339,3 +339,27 @@ Chronological log of completed work. Newest at bottom.
 - `HrAppLayout`: added "Thiết bị" (🖨️) entry to the HR Admin sidebar section.
 - `npm run build` green. Route bundle HrDevicesView 9.74 kB. No
   `gege_custom` / `getOrderType` (real refs) / trader-role references introduced.
+
+## 2026-06-21 — Realtime HR channels (plan v5 §14)
+- The personal notification channel `hr-portal:{employee_id}` was already wired
+  in `useNotification`/`HrAppLayout`. This commit completes the remaining
+  Socket.IO HR channels so the live views refresh without a manual pull.
+- New `src/composables/useHrRealtime.js`: view-scoped lifecycle wrapper around
+  `useRealtime`. Exports `HR_CHANNELS` builders (`personal`, `approvals`,
+  `team`, `payroll`) + `useHrRealtime()` returning `onApprovals/onTeam/onPayroll`
+  — each subscribes a custom Socket.IO event on `onMounted` and detaches on
+  `onUnmounted`. Empty key (e.g. non-employee admin) → no-op, so callers don't
+  pre-gate. Mirrors the graceful degrade behaviour of the notification channel.
+- `ApprovalInboxView`: subscribes `approvals:{manager Employee.name}` → reloads
+  the inbox + refreshes the shell badge (`useBadgeCounts`) when a new
+  leave/OT/correction/advance request arrives.
+- `TeamTodayView` + `TeamAttendanceView`: subscribe `team:{manager
+  Employee.name}` → re-run their loader on team check-in/out events.
+- `PayrollReviewView`: subscribes `payroll:{company}` (company from the
+  reviewer's Employee doc) → reloads the review on period status changes.
+- `HrAppLayout`: shell-level `approvals:{manager_id}` subscription (bound after
+  `fetchUser()` resolves, detached on logout) so the sidebar pending-approval
+  badge bumps even when the inbox view isn't open — mirrors how the personal
+  notification channel is managed.
+- `npm run build` green. Affected view bundles grew ~0.1–0.3 kB. No
+  `gege_custom` / `getOrderType` (real refs) / trader-role references introduced.

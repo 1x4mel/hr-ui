@@ -99,6 +99,7 @@
  * the gege_hr attendance.team_attendance backend is not shipped yet.
  */
 import { ref, computed, onMounted } from 'vue'
+import { useHrRealtime } from '../composables/useHrRealtime.js'
 import PageHeader from '../components/PageHeader.vue'
 import EmptyState from '../components/EmptyState.vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
@@ -113,7 +114,8 @@ import {
   teamMemberStatusLabel,
 } from '../utils/hrStatus.js'
 
-const { user } = useHrAuth()
+const { user, employee } = useHrAuth()
+const { onTeam } = useHrRealtime()
 
 const cursor = ref(monthOf(new Date()))   // {y, m} 1-based month
 const loading = ref(false)
@@ -234,6 +236,9 @@ async function load() {
     loading.value = false
   }
 }
+
+// Live refresh: team check-in/out events refresh the roster without a manual pull.
+onTeam(employee.value?.name, () => load())
 
 onMounted(load)
 </script>

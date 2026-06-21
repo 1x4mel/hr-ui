@@ -95,6 +95,7 @@
  * gege_hr team_daily_status backend is not shipped yet.
  */
 import { ref, computed, onMounted, watch } from 'vue'
+import { useHrRealtime } from '../composables/useHrRealtime.js'
 import PageHeader from '../components/PageHeader.vue'
 import EmptyState from '../components/EmptyState.vue'
 import LoadingSpinner from '../components/LoadingSpinner.vue'
@@ -112,7 +113,8 @@ import {
   teamMemberBadgeStatus,
 } from '../utils/hrStatus.js'
 
-const { user } = useHrAuth()
+const { user, employee } = useHrAuth()
+const { onTeam } = useHrRealtime()
 const notify = useNotify()
 
 const date = ref(todayStr())
@@ -172,6 +174,9 @@ async function refresh() {
 function count(token) {
   return members.value.filter(m => teamMemberStatus(m) === token).length
 }
+
+// Live refresh: team check-in/out events refresh the roster without a manual pull.
+onTeam(employee.value?.name, () => refresh())
 
 watch(date, refresh)
 onMounted(refresh)

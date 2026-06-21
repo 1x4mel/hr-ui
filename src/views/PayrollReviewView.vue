@@ -141,6 +141,8 @@
  * Degrades gracefully when the gege_hr payroll backend is not shipped yet.
  */
 import { computed, onMounted, watch } from 'vue'
+import { useHrAuth } from '../composables/useHrAuth.js'
+import { useHrRealtime } from '../composables/useHrRealtime.js'
 import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '../components/PageHeader.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -162,6 +164,8 @@ import {
 const route = useRoute()
 const router = useRouter()
 const notify = useNotify()
+const { employee } = useHrAuth()
+const { onPayroll } = useHrRealtime()
 const {
   review,
   loadingReview,
@@ -211,6 +215,10 @@ async function refresh() {
   try { await loadReview(periodName.value) }
   catch { /* surfaced via reviewError */ }
 }
+
+// Live refresh: payroll period status changes (calculate/approve/publish) reload
+// the review (plan v5 §14). Company comes from the reviewer's Employee doc.
+onPayroll(employee.value?.company, () => refresh())
 
 watch(periodName, refresh)
 onMounted(refresh)

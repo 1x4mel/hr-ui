@@ -158,6 +158,8 @@ import { useHrAuth } from '../composables/useHrAuth.js'
 import { useTheme } from '../composables/useTheme.js'
 import { useBadgeCounts } from '../composables/useBadgeCounts.js'
 import { useNotification } from '../composables/useNotification.js'
+import { useRealtime } from '../composables/useRealtime.js'
+import { HR_CHANNELS } from '../composables/useHrRealtime.js'
 import NotificationBell from './NotificationBell.vue'
 
 const route = useRoute()
@@ -166,6 +168,8 @@ const { user, roles, employee, isEmployee, isManager, isHrUser, isHrManager, isP
 const { theme, toggleTheme } = useTheme()
 const { pendingApprovalCount, refresh: refreshBadges } = useBadgeCounts()
 const { subscribeRealtime, reset: resetNotifications } = useNotification()
+const realtime = useRealtime()
+let _approvalsRt = null // { channel, handler } — manager approvals badge channel
 
 const menuOpen = ref(false)
 const sidebarOpen = ref(false)
@@ -334,10 +338,24 @@ onMounted(async () => {
   // employees (plan v5 §14). Non-employee users (Admin/IT) have no channel.
   const employeeId = employee.value && (employee.value.name || employee.value.employee || '')
   if (employeeId) subscribeRealtime(employeeId)
+  // Live approvals badge refresh for Line Managers / Admins (plan v5 §14):
+  // a new pending request bumps the sidebar badge even when the inbox view
+  // is not open. Non-managers have no approvals channel.
+  if ((isManager.value || isAdmin.value) && employeeId) {
+    const channel = HR_CHANNELS.approvals(employeeId)
+    const handler = () => { refreshBadges() }
+    realtime.on(channel, handler)
+    _approvalsRt = { channel, handler }
+  }
 })
 
 async function handleLogout() {
   resetNotifications() // detach realtime + clear the inbox for the next user
+  // Detach the manager approvals channel so the next user rebinds cleanly.
+  if (_approvalsRt) {
+    try { realtime.off(_approvalsRt.channel, _approvalsRt.handler) } catch (_) { /* socket gone */ }
+    _approvalsRt = null
+  }
   await logout()
   router.push('/login')
 }
