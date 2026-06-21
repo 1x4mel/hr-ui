@@ -1,3 +1,8 @@
+import {
+  DEVICE_TYPE_LABELS,
+  DEVICE_SYNC_METHOD_LABELS,
+} from './constants.js'
+
 /**
  * HR status → Tailwind class mapping (semantic colors per plan v5 §2.4).
  * Mirrors the shape of trader-ui's format.statusBadge() so the copied
@@ -683,4 +688,66 @@ export function notificationBadgeStatus(type) {
   if (t === 'payroll') return 'Paid'
   if (t === 'correction' || t === 'advance') return 'Pending'
   return t || ''
+}
+
+// ---------------------------------------------------------------------------
+// Device Sync (plan v5 §10.10 / doctype-design §4 VN Attendance Device).
+// ---------------------------------------------------------------------------
+
+/**
+ * Normalise a device row's sync health into a display status string that maps
+ * through hrStatusBadge(). Used by the StatusBadge in HrDevicesView.
+ *
+ * @param {object} d  a VN Attendance Device row (status / last_sync_at / is_active)
+ * @returns {string}  one of: Online, Synced, Idle, Offline, Inactive, Syncing
+ */
+export function deviceStatus(d) {
+  if (!d) return ''
+  if (d.syncing || d.is_syncing) return 'Syncing'
+  if (d.is_active != null && Number(d.is_active) === 0) return 'Inactive'
+  const st = String(d.status || '').toLowerCase()
+  if (['online', 'connected'].includes(st)) return 'Online'
+  if (['synced', 'ok', 'success'].includes(st)) return 'Synced'
+  if (['syncing', 'running', 'in progress'].includes(st)) return 'Syncing'
+  if (['offline', 'disconnected', 'error', 'failed', 'unreachable'].includes(st)) return 'Offline'
+  return 'Idle'
+}
+
+/** VN Attendance Device row → badge classes (delegates to hrStatusBadge). */
+export function deviceStatusBadge(d) {
+  return hrStatusBadge(deviceStatus(d))
+}
+
+/** VN Attendance Device row → Vietnamese status label. */
+export function deviceStatusLabel(d) {
+  switch (deviceStatus(d)) {
+    case 'Online': return 'Trực tuyến'
+    case 'Synced': return 'Đã đồng bộ'
+    case 'Syncing': return 'Đang đồng bộ'
+    case 'Idle': return 'Chờ'
+    case 'Offline': return 'Mất kết nối'
+    case 'Inactive': return 'Ngưng hoạt động'
+    default: return '—'
+  }
+}
+
+/** device_type value → Vietnamese label (fallback to the raw value). */
+export function deviceTypeLabel(type) {
+  return DEVICE_TYPE_LABELS[type] || type || ''
+}
+
+/** sync_method value → Vietnamese label (fallback to the raw value). */
+export function syncMethodLabel(method) {
+  return DEVICE_SYNC_METHOD_LABELS[method] || method || ''
+}
+
+/** device_type value → emoji icon for list cards. */
+export function deviceTypeIcon(type) {
+  switch (String(type || '').toLowerCase()) {
+    case 'biometric': return '🖐️'
+    case 'face recognition': return '😀'
+    case 'mobile': return '📱'
+    case 'card reader': return '💳'
+    default: return '🖨️'
+  }
 }

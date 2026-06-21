@@ -51,3 +51,32 @@ export const SHIFT_TYPES = {
 
 // Portal timezone default (plan v5 §2.7). Can be overridden per-portal via VN HR Portal Setting.
 export const DEFAULT_PORTAL_TIMEZONE = 'Asia/Ho_Chi_Minh'
+
+// ── Device Sync (plan v5 §10.10 / doctype-design §4 VN Attendance Device) ──
+// `device_type` select options on VN Attendance Device.
+export const DEVICE_TYPES = ['Biometric', 'Face Recognition', 'Mobile', 'Card Reader', 'Other']
+
+// `sync_method` select options on VN Attendance Device.
+export const DEVICE_SYNC_METHODS = [
+  'Real-time API', 'Manual Upload', 'Scheduled Pull', 'Push Notification',
+]
+
+// Vietnamese labels for device_type values.
+export const DEVICE_TYPE_LABELS = {
+  'Biometric': 'Vân tay',
+  'Face Recognition': 'Nhận diện khuôn mặt',
+  'Mobile': 'Điện thoại',
+  'Card Reader': 'Quẹt thẻ',
+  'Other': 'Khác',
+}
+
+// Vietnamese labels for sync_method values.
+export const DEVICE_SYNC_METHOD_LABELS = {
+  'Real-time API': 'API thời gian thực',
+  'Manual Upload': 'Tải lên thủ công',
+  'Scheduled Pull': 'Kéo định kỳ',
+  'Push Notification': 'Đẩy thông báo',
+}
+
+// `punch_type` values accepted by device.upload_logs (raw punch direction).
+export const DEVICE_PUNCH_TYPES = ['IN', 'OUT']

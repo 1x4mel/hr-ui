@@ -312,3 +312,30 @@ Chronological log of completed work. Newest at bottom.
 - `npm run build` green. NotificationBell + useNotification bundle into the
   layout chunk (layout-level, not a route). No `gege_custom` / `getOrderType`
   (real refs) / trader-role references introduced.
+
+## 2026-06-21 — Device Sync UI (plan v5 §10.10 / doctype-design §4)
+- `constants.js`: device domain constants — `DEVICE_TYPES`, `DEVICE_SYNC_METHODS`,
+  `DEVICE_TYPE_LABELS`, `DEVICE_SYNC_METHOD_LABELS`, `DEVICE_PUNCH_TYPES`.
+- `hrStatus.js`: device helpers — `deviceStatus()` (normalises a device row's sync
+  health into a StatusBadge-friendly token: Online/Synced/Syncing/Idle/Offline/
+  Inactive), `deviceStatusBadge()`, `deviceStatusLabel()` (VN), `deviceTypeLabel()`,
+  `syncMethodLabel()`, `deviceTypeIcon()` (emoji). Imports the label maps from
+  constants.js.
+- New `useDevice.js` singleton composable: `loadDevices` (1-min cache, force
+  bypass), `refreshStatus` (best-effort merge of last-sync rows), `sync(id)`
+  (trigger on-demand sync + optimistic status refresh), `uploadLogs(logs)`
+  (manual upload), `reset()`. Degrades gracefully — 404/permission/does-not-exist
+  → `unavailable` flag + empty list (mirrors useNotification/useAdmin); other
+  errors → friendly VN message in `error`.
+- New `HrDevicesView.vue` (/hr/devices, HR role): search filter, summary tiles
+  (total/online/offline/inactive via StatTile), device cards (type icon, name,
+  StatusBadge, code/type/location, sync method + last sync/log time + employee
+  mapping count), per-device "Đồng bộ ngay" button (disabled for Inactive), and a
+  Manual Upload modal (ModalWrapper, v-model) that parses
+  `log_time, employee|user, punch_type, device_id` lines and posts via
+  `device.upload_logs`, surfacing accepted/rejected counts. Friendly "chưa khả
+  dụng" state when the device backend / VN Attendance Device DocType is absent.
+- `router/index.js`: added route `/hr/devices` → HrDevicesView (meta roles H).
+- `HrAppLayout`: added "Thiết bị" (🖨️) entry to the HR Admin sidebar section.
+- `npm run build` green. Route bundle HrDevicesView 9.74 kB. No
+  `gege_custom` / `getOrderType` (real refs) / trader-role references introduced.

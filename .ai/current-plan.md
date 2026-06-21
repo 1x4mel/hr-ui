@@ -23,13 +23,14 @@ Tracks the active phase + what's next.
 - Milestone-3 Payslips (Employee) — `PayslipsView` + `PayslipDetailView` ✅
 - Milestone-3 HR admin closing — `HrLockView` (period generate/lock/unlock + line preview), `HrExceptionsView` (resolve/ignore exceptions), `HrReportsView` (company KPIs + monthly period totals + Excel export) ✅
 - **Notifications** — `useNotification` + `NotificationBell` (bell/badge/dropdown) + `notification.*` API + realtime personal-channel subscribe; unread count surfaced via `useBadgeCounts` ✅
+- **Device Sync UI** — `useDevice` (list/sync/upload, graceful degrade) + `HrDevicesView` (device directory + status, on-demand sync, manual log upload) + `device.*` API surface + route `/hr/devices` + HR Admin sidebar entry; device status/label helpers in `hrStatus.js` + device domain constants in `constants.js` ✅
 
 ## Next (Milestone-3 polish / Phase 2+ business)
-All planned Milestone-3 HR admin views + the notification shell are now built. Remaining roadmap items:
-1. **Device Sync UI** — `device.*` upload/sync screens (API surface already laid in `api/index.js`; plan §10.10).
-2. **Payroll review flow** end-to-end once `gege_hr` backend ships (wire to live data).
-3. Realtime Socket.IO HR channel subscriptions for the remaining channels (`approvals:{manager_id}`, `team:{manager_id}`, `payroll:{company}`) — infra copied + personal notification channel wired; the rest deferred.
-4. Optional full-page Notifications view (`/notifications`) if the dropdown inbox is outgrown (routes currently fixed at 28).
+All planned Milestone-3 HR admin views + the notification shell + device sync UI are now built. Remaining roadmap items:
+1. **Payroll review flow** end-to-end once `gege_hr` backend ships (wire to live data).
+2. Realtime Socket.IO HR channel subscriptions for the remaining channels (`approvals:{manager_id}`, `team:{manager_id}`, `payroll:{company}`) — infra copied + personal notification channel wired; the rest deferred.
+3. Optional full-page Notifications view (`/notifications`) if the dropdown inbox is outgrown (routes currently fixed at 28).
+4. Device CRUD (create/edit VN Attendance Device) — current view is sync + read-only list + manual upload; full device master editing deferred.
 
 ## Backend dependency note
 The above `gege_hr` endpoints are specced in `hr-ui-plan-v5.md` §10 but may not all be shipped yet. Each view MUST degrade gracefully (friendly message when API 404s), mirroring `AttendanceView`/`MonthlyAttendanceView`/`LeaveView`.

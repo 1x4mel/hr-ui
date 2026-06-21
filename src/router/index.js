@@ -47,6 +47,7 @@ const routes = [
       { path: 'hr/users', component: () => import('../views/HrUsersView.vue'), name: 'HrUsersView', meta: { roles: H } },
       { path: 'hr/shifts', component: () => import('../views/HrShiftsView.vue'), name: 'HrShiftsView', meta: { roles: H } },
       { path: 'hr/attendance', component: () => import('../views/HrAttendanceAdminView.vue'), name: 'HrAttendanceAdminView', meta: { roles: H } },
+      { path: 'hr/devices', component: () => import('../views/HrDevicesView.vue'), name: 'HrDevicesView', meta: { roles: H } },
       { path: 'hr/exceptions', component: () => import('../views/HrExceptionsView.vue'), name: 'HrExceptionsView', meta: { roles: H } },
       { path: 'hr/lock', component: () => import('../views/HrLockView.vue'), name: 'HrLockView', meta: { roles: HM } },
       { path: 'hr/reports', component: () => import('../views/HrReportsView.vue'), name: 'HrReportsView', meta: { roles: H } },

@@ -246,6 +246,7 @@ const navSections = computed(() => {
         { to: '/hr/users', icon: '🔐', label: 'Người dùng' },
         { to: '/hr/shifts', icon: '⏱️', label: 'Ca làm việc' },
         { to: '/hr/attendance', icon: '🕘', label: 'Chấm công' },
+        { to: '/hr/devices', icon: '🖨️', label: 'Thiết bị' },
         { to: '/hr/exceptions', icon: '⚠️', label: 'Ngoại lệ' },
         ...(isHrManager.value || isAdmin.value ? [{ to: '/hr/lock', icon: '🔒', label: 'Khóa kỳ' }] : []),
         { to: '/hr/reports', icon: '📈', label: 'Báo cáo' },
