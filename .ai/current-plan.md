@@ -22,13 +22,14 @@ Tracks the active phase + what's next.
 - Milestone-3 Payroll — `PayrollPeriodsView` + `PayrollReviewView` + `PayrollExportView` + `usePayroll` + `payroll.*` API ✅
 - Milestone-3 Payslips (Employee) — `PayslipsView` + `PayslipDetailView` ✅
 - Milestone-3 HR admin closing — `HrLockView` (period generate/lock/unlock + line preview), `HrExceptionsView` (resolve/ignore exceptions), `HrReportsView` (company KPIs + monthly period totals + Excel export) ✅
+- **Notifications** — `useNotification` + `NotificationBell` (bell/badge/dropdown) + `notification.*` API + realtime personal-channel subscribe; unread count surfaced via `useBadgeCounts` ✅
 
 ## Next (Milestone-3 polish / Phase 2+ business)
-All planned Milestone-3 HR admin views are now built. Remaining roadmap items:
-1. **Notifications** — `notification.*` inbox (plan §10.9) + bell badge in shell.
-2. **Device Sync** — `device.*` upload/sync UI (plan §10.10).
-3. **Payroll review flow** end-to-end once `gege_hr` backend ships (wire to live data).
-4. Realtime Socket.IO HR channel subscriptions (infra copied, channels deferred).
+All planned Milestone-3 HR admin views + the notification shell are now built. Remaining roadmap items:
+1. **Device Sync UI** — `device.*` upload/sync screens (API surface already laid in `api/index.js`; plan §10.10).
+2. **Payroll review flow** end-to-end once `gege_hr` backend ships (wire to live data).
+3. Realtime Socket.IO HR channel subscriptions for the remaining channels (`approvals:{manager_id}`, `team:{manager_id}`, `payroll:{company}`) — infra copied + personal notification channel wired; the rest deferred.
+4. Optional full-page Notifications view (`/notifications`) if the dropdown inbox is outgrown (routes currently fixed at 28).
 
 ## Backend dependency note
 The above `gege_hr` endpoints are specced in `hr-ui-plan-v5.md` §10 but may not all be shipped yet. Each view MUST degrade gracefully (friendly message when API 404s), mirroring `AttendanceView`/`MonthlyAttendanceView`/`LeaveView`.

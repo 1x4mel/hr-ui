@@ -281,3 +281,34 @@ Chronological log of completed work. Newest at bottom.
   HrShiftsView 9.91 kB, HrUsersView 4.60 kB, HrAttendanceAdminView 4.83 kB,
   HrSettingsView 3.01 kB, useAdmin 6.17 kB. No `gege_custom` / `getOrderType`
   (real refs) / trader-role references introduced.
+
+## 2026-06-21 — Notifications (plan v5 §10.9 / §14 / doctype-design §25)
+- `api/index.js`: added a NOTIFICATION section (3 RPC wrappers under
+  `gege_hr.gege_hr.api.notification.*`: `fetchNotifications`
+  (`get_notifications`), `markNotificationRead` (`mark_read`),
+  `markAllNotificationsRead` (`mark_all_read`)) and a DEVICE section (4 RPC
+  wrappers under `gege_hr.gege_hr.api.device.*` per plan §10.10:
+  `uploadDeviceLogs`, `syncDevice`, `fetchDeviceSyncStatus`, `listDevices` —
+  API surface laid for the Device Sync view, UI deferred).
+- New `useNotification.js` singleton composable: list (with 30s cache +
+  concurrent-call de-dup), live `unreadCount` derived from rows, optimistic
+  `markRead`/`markAllRead`, realtime subscribe to the personal channel
+  `hr-portal:{employee_id}` (plan §14) for live refresh, `reset()` on logout,
+  payload normalisation (`[] | {notifications} | {data} | {message}`).
+  Degrades gracefully: network/404/403 → `unavailable` flag, no scary error.
+- `hrStatus.js`: notification helpers — `notificationTypeLabel`,
+  `notificationTypeIcon`, `notificationBadgeStatus` (maps notification_type →
+  status string resolving through `hrStatusBadge` semantic palette).
+- New `NotificationBell.vue` (plan §6 design-critical): bell + unread badge,
+  dropdown panel (header + "Đánh dấu đã đọc tất cả", scrollable list with type
+  icon/unread dot/title/message/time-ago, click-outside close, click row → mark
+  read + deep-link `action_url`), loading skeleton, empty + "chưa khả dụng"
+  states. Preloads the unread count on shell mount.
+- `HrAppLayout`: wired the bell into the sidebar header (desktop) + mobile top
+  bar; subscribes the personal realtime channel after login (employee id from
+  `useHrAuth.employee`); resets the inbox on logout.
+- `useBadgeCounts`: now also exposes `unreadNotificationCount`; `refresh()`
+  refreshes both the approval inbox and the notification inbox.
+- `npm run build` green. NotificationBell + useNotification bundle into the
+  layout chunk (layout-level, not a route). No `gege_custom` / `getOrderType`
+  (real refs) / trader-role references introduced.

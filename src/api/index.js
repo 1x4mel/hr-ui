@@ -821,3 +821,84 @@ export function fetchPayslipDetail(name) {
 export function recalculateWorkSession(workSession) {
   return frappeCall(`${ATT}.recalculate_work_session`, { work_session: workSession })
 }
+
+// ---------------------------------------------------------------------------
+// gege_hr notification API (plan v5 §10.9 / doctype-design §25 — VN Notification).
+// Same resilience contract as the other sections: treat network/PermissionError
+// as "endpoint not shipped yet" (the composable degrades gracefully).
+// ---------------------------------------------------------------------------
+
+const NOTIFICATION = 'gege_hr.gege_hr.api.notification'
+
+/**
+ * GET notification.get_notifications → VN Notification rows for the caller's
+ * user/employee. Each row (doctype-design §25): { name, employee, employee_name,
+ * user, notification_type, title, message, reference_doctype, reference_name,
+ * read, read_at, action_url, creation }.
+ * @param {object} p { unread_only?, limit?, offset? }
+ */
+export function fetchNotifications({ unreadOnly = false, limit = 50, offset = 0 } = {}) {
+  return frappeCall(`${NOTIFICATION}.get_notifications`, {
+    unread_only: unreadOnly ? 1 : 0,
+    limit,
+    offset,
+  })
+}
+
+/**
+ * POST notification.mark_read → marks one notification read (sets read=1,
+ * read_at=now). Returns the updated doc (or a { name, read } ack).
+ * @param {object} p { name }
+ */
+export function markNotificationRead(name) {
+  return frappeCall(`${NOTIFICATION}.mark_read`, { name })
+}
+
+/**
+ * POST notification.mark_all_read → marks every unread notification of the
+ * caller as read. Returns { marked: Number }.
+ */
+export function markAllNotificationsRead() {
+  return frappeCall(`${NOTIFICATION}.mark_all_read`, {})
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr device sync API (plan v5 §10.10 — Manual Upload / Triggered Sync).
+// Fronts the VN Attendance Device DocType (doctype-design §24 group).
+// ---------------------------------------------------------------------------
+
+const DEVICE = 'gege_hr.gege_hr.api.device'
+
+/**
+ * POST device.upload_logs ← Manual Upload: array of raw punch logs.
+ * @param {object} p { logs: Array<{ employee?, user?, log_time, device_id?, punch_type? }> }
+ * @returns {{ accepted: Number, rejected: Number, message: String }}
+ */
+export function uploadDeviceLogs(logs) {
+  return frappeCall(`${DEVICE}.upload_logs`, { logs: logs || [] })
+}
+
+/**
+ * POST device.sync_device ← Trigger a sync for a specific device.
+ * @param {object} p { device_id }
+ */
+export function syncDevice(deviceId) {
+  return frappeCall(`${DEVICE}.sync_device`, { device_id: deviceId })
+}
+
+/**
+ * GET device.sync_status ← Last sync status of device(s).
+ * @param {object} p { device_id? } (omit for all devices)
+ */
+export function fetchDeviceSyncStatus({ deviceId = '' } = {}) {
+  return frappeCall(`${DEVICE}.sync_status`, { device_id: deviceId || '' })
+}
+
+/**
+ * GET device.list_devices ← Device list + status (doctype-design §24).
+ * @returns { device_id, device_name, location, sync_method, last_sync_at,
+ *   status, last_log_time, employee_count? }[]
+ */
+export function listDevices() {
+  return frappeCall(`${DEVICE}.list_devices`, {})
+}

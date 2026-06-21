@@ -629,3 +629,58 @@ export function shiftTypeSummary(shift) {
   if (shift.vn_allow_overtime_after_shift || shift.vn_allow_overtime_before_shift) parts.push('Có OT')
   return parts.join(' · ') || 'Ca thường'
 }
+
+// ── Notification helpers (plan v5 §14 / doctype-design §25 — VN Notification) ─
+
+/** VN Notification `notification_type` → VN label. */
+export function notificationTypeLabel(type) {
+  const t = String(type || '').toLowerCase()
+  switch (t) {
+    case 'check-in': return 'Chấm công vào'
+    case 'check-out': return 'Chấm công ra'
+    case 'leave': return 'Nghỉ phép'
+    case 'ot': return 'Tăng ca'
+    case 'correction': return 'Điều chỉnh'
+    case 'advance': return 'Ứng lương'
+    case 'shift change': return 'Đổi ca'
+    case 'payroll': return 'Lương'
+    case 'alert': return 'Cảnh báo'
+    case 'system': return 'Hệ thống'
+    default: return type || 'Thông báo'
+  }
+}
+
+/** VN Notification `notification_type` → emoji icon. */
+export function notificationTypeIcon(type) {
+  const t = String(type || '').toLowerCase()
+  switch (t) {
+    case 'check-in': return '🟢'
+    case 'check-out': return '🔴'
+    case 'leave': return '🏖️'
+    case 'ot': return '⏰'
+    case 'correction': return '🛠️'
+    case 'advance': return '💵'
+    case 'shift change': return '🗓️'
+    case 'payroll': return '🧾'
+    case 'alert': return '⚠️'
+    case 'system': return '⚙️'
+    default: return '🔔'
+  }
+}
+
+/**
+ * Map a VN Notification `notification_type` to a status string that resolves to
+ * the right semantic palette via hrStatusBadge() (so the copied StatusBadge
+ * renders the correct color). Check-in/OT → sky, Leave/Shift → violet,
+ * Correction/Advance → amber, Alert/System → gray, Check-out/Payroll → emerald.
+ */
+export function notificationBadgeStatus(type) {
+  const t = String(type || '').toLowerCase()
+  if (t === 'leave' || t === 'shift change') return 'Leave'
+  if (t === 'ot') return 'Overtime'
+  if (t === 'check-in') return 'Checked_in'
+  if (t === 'check-out') return 'Checked_out'
+  if (t === 'payroll') return 'Paid'
+  if (t === 'correction' || t === 'advance') return 'Pending'
+  return t || ''
+}

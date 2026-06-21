@@ -24,6 +24,8 @@
           <p class="text-app-text-muted text-xs mt-0.5">Quản lý Nhân sự & Chấm công</p>
         </div>
         <div class="flex items-center gap-1">
+          <!-- Notification bell (desktop) -->
+          <NotificationBell class="hidden md:flex" />
           <button @click="togglePin"
             class="hidden md:flex w-7 h-7 items-center justify-center rounded-md transition text-sm"
             :class="sidebarPinned ? 'bg-indigo-600 text-white' : 'text-app-text-muted hover:bg-indigo-500/10 hover:text-indigo-600'"
@@ -99,7 +101,8 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <h1 class="text-app-text-primary font-bold text-base flex-1">🧑‍💼 HR Portal</h1>
-        <button @click="toggleTheme" class="text-lg ml-2">{{ theme === 'dark' ? '🌙' : '☀️' }}</button>
+        <NotificationBell />
+        <button @click="toggleTheme" class="text-lg ml-1">{{ theme === 'dark' ? '🌙' : '☀️' }}</button>
       </div>
 
       <div class="flex-1 min-h-0 pt-4 px-4 md:pt-8 md:px-8 overflow-hidden pb-20 md:pb-0">
@@ -154,12 +157,15 @@ import { logout } from '../api/index.js'
 import { useHrAuth } from '../composables/useHrAuth.js'
 import { useTheme } from '../composables/useTheme.js'
 import { useBadgeCounts } from '../composables/useBadgeCounts.js'
+import { useNotification } from '../composables/useNotification.js'
+import NotificationBell from './NotificationBell.vue'
 
 const route = useRoute()
 const router = useRouter()
-const { user, roles, isEmployee, isManager, isHrUser, isHrManager, isPayrollUser, isPayrollManager, isAdmin, fetchUser } = useHrAuth()
+const { user, roles, employee, isEmployee, isManager, isHrUser, isHrManager, isPayrollUser, isPayrollManager, isAdmin, fetchUser } = useHrAuth()
 const { theme, toggleTheme } = useTheme()
 const { pendingApprovalCount, refresh: refreshBadges } = useBadgeCounts()
+const { subscribeRealtime, reset: resetNotifications } = useNotification()
 
 const menuOpen = ref(false)
 const sidebarOpen = ref(false)
@@ -323,9 +329,14 @@ onMounted(async () => {
   await fetchUser()
   // Pull the pending-approval count for the sidebar badge (managers/admins).
   refreshBadges()
+  // Live notification refresh: subscribe the personal realtime channel for
+  // employees (plan v5 §14). Non-employee users (Admin/IT) have no channel.
+  const employeeId = employee.value && (employee.value.name || employee.value.employee || '')
+  if (employeeId) subscribeRealtime(employeeId)
 })
 
 async function handleLogout() {
+  resetNotifications() // detach realtime + clear the inbox for the next user
   await logout()
   router.push('/login')
 }
