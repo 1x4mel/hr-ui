@@ -1,8 +1,10 @@
 <template>
-  <button type="button"
+  <button
+    type="button"
     class="px-2 py-1 text-[8px] font-black uppercase bg-app-bg text-app-text-muted border border-app-border rounded transition-all"
     :class="colorClass"
-    @click.stop="$emit('click')">
+    @click.stop="$emit('click')"
+  >
     {{ label }}
   </button>
 </template>

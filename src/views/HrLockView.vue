@@ -1,6 +1,10 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="🔒" title="Chốt công tháng" subtitle="Khóa / mở khóa kỳ chấm công" />
+    <PageHeader
+      icon="🔒"
+      title="Chốt công tháng"
+      subtitle="Khóa / mở khóa kỳ chấm công"
+    />
 
     <div class="mt-4 flex-1 max-w-4xl mx-auto w-full space-y-4">
       <!-- Header actions -->
@@ -12,31 +16,69 @@
             class="bg-app-surface border border-app-border rounded-xl px-2 py-1.5 text-sm text-app-text-primary"
             @change="reload"
           >
-            <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}</option>
+            <option
+              v-for="y in yearOptions"
+              :key="y"
+              :value="y"
+            >
+              {{ y }}
+            </option>
           </select>
         </div>
         <div class="flex items-center gap-2">
-          <AppButton variant="ghost" size="sm" @click="reload" :disabled="loading">
+          <AppButton
+            variant="ghost"
+            size="sm"
+            :disabled="loading"
+            @click="reload"
+          >
             <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Làm mới' }}
           </AppButton>
-          <AppButton variant="primary" size="sm" @click="openGenerate">
+          <AppButton
+            variant="primary"
+            size="sm"
+            @click="openGenerate"
+          >
             <span class="mr-1">➕</span>Tạo kỳ
           </AppButton>
         </div>
       </div>
 
       <!-- Summary tiles -->
-      <div v-if="periods.length" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <StatTile label="Tổng kỳ" :value="periods.length" />
-        <StatTile label="Đã chốt" :value="countBy('Locked')" />
-        <StatTile label="Chờ chốt" :value="countBy('Generated') + countBy('Unlocked')" />
-        <StatTile label="Cần xử lý" :value="totalNeedReview" />
+      <div
+        v-if="periods.length"
+        class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+      >
+        <StatTile
+          label="Tổng kỳ"
+          :value="periods.length"
+        />
+        <StatTile
+          label="Đã chốt"
+          :value="countBy('Locked')"
+        />
+        <StatTile
+          label="Chờ chốt"
+          :value="countBy('Generated') + countBy('Unlocked')"
+        />
+        <StatTile
+          label="Cần xử lý"
+          :value="totalNeedReview"
+        />
       </div>
 
       <!-- States -->
-      <div v-if="loading" class="flex justify-center py-10"><LoadingSpinner /></div>
+      <div
+        v-if="loading"
+        class="flex justify-center py-10"
+      >
+        <LoadingSpinner />
+      </div>
 
-      <p v-else-if="error && !periods.length" class="text-xs text-amber-500 text-center px-4 py-2">
+      <p
+        v-else-if="error && !periods.length"
+        class="text-xs text-amber-500 text-center px-4 py-2"
+      >
         {{ error }}
       </p>
 
@@ -48,7 +90,10 @@
       />
 
       <!-- Period cards -->
-      <ul v-else class="space-y-2">
+      <ul
+        v-else
+        class="space-y-2"
+      >
         <li
           v-for="p in sortedPeriods"
           :key="p.name"
@@ -68,22 +113,38 @@
 
             <div class="ml-auto flex items-center gap-3 text-right">
               <div>
-                <p class="text-[11px] text-app-text-muted">Nhân viên</p>
-                <p class="text-sm font-semibold text-app-text-primary">{{ formatQty(p.total_employees || 0) }}</p>
+                <p class="text-[11px] text-app-text-muted">
+                  Nhân viên
+                </p>
+                <p class="text-sm font-semibold text-app-text-primary">
+                  {{ formatQty(p.total_employees || 0) }}
+                </p>
               </div>
               <div>
-                <p class="text-[11px] text-app-text-muted">Cần xem</p>
-                <p class="text-sm font-semibold text-app-text-primary">{{ formatQty(p.total_need_review || 0) }}</p>
+                <p class="text-[11px] text-app-text-muted">
+                  Cần xem
+                </p>
+                <p class="text-sm font-semibold text-app-text-primary">
+                  {{ formatQty(p.total_need_review || 0) }}
+                </p>
               </div>
             </div>
           </div>
 
           <div class="mt-2 flex flex-wrap items-center gap-2">
-            <span v-if="p.locked_by" class="text-[11px] text-app-text-muted">
+            <span
+              v-if="p.locked_by"
+              class="text-[11px] text-app-text-muted"
+            >
               Chốt bởi {{ p.locked_by }}{{ p.locked_at ? ' · ' + formatDate(p.locked_at) : '' }}
             </span>
             <div class="ml-auto flex flex-wrap gap-2">
-              <AppButton variant="ghost" size="sm" @click="toggleDetail(p)" :disabled="loadingDetail">
+              <AppButton
+                variant="ghost"
+                size="sm"
+                :disabled="loadingDetail"
+                @click="toggleDetail(p)"
+              >
                 {{ isDetailOpen(p) ? 'Ẩn dòng' : 'Xem dòng' }}
               </AppButton>
               <AppButton
@@ -108,12 +169,26 @@
           </div>
 
           <!-- Inline per-employee lines -->
-          <div v-if="isDetailOpen(p) && detailFor(p)" class="mt-3 border-t border-app-border pt-3">
-            <p v-if="detailErrorFor(p)" class="text-xs text-amber-500">{{ detailErrorFor(p) }}</p>
-            <p v-else-if="!detailFor(p).lines.length" class="text-xs text-app-text-muted">
+          <div
+            v-if="isDetailOpen(p) && detailFor(p)"
+            class="mt-3 border-t border-app-border pt-3"
+          >
+            <p
+              v-if="detailErrorFor(p)"
+              class="text-xs text-amber-500"
+            >
+              {{ detailErrorFor(p) }}
+            </p>
+            <p
+              v-else-if="!detailFor(p).lines.length"
+              class="text-xs text-app-text-muted"
+            >
               Chưa có dòng công nhân viên.
             </p>
-            <ul v-else class="space-y-1 max-h-72 overflow-auto">
+            <ul
+              v-else
+              class="space-y-1 max-h-72 overflow-auto"
+            >
               <li
                 v-for="line in detailFor(p).lines"
                 :key="line.name || line.employee"
@@ -132,42 +207,81 @@
     </div>
 
     <!-- Generate dialog -->
-    <ModalWrapper v-model="showGenerate" size="sm">
+    <ModalWrapper
+      v-model="showGenerate"
+      size="sm"
+    >
       <template #header>
         <div class="px-6 pt-6 pb-3">
-          <h3 class="text-sm font-bold text-app-text-primary">Tạo kỳ chấm công</h3>
+          <h3 class="text-sm font-bold text-app-text-primary">
+            Tạo kỳ chấm công
+          </h3>
         </div>
       </template>
-      <form class="space-y-3 px-6 pb-6" @submit.prevent="onGenerate">
+      <form
+        class="space-y-3 px-6 pb-6"
+        @submit.prevent="onGenerate"
+      >
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-app-text-muted mb-1">Tháng</label>
-            <select v-model="gen.month" required
-              class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary">
-              <option v-for="m in months" :key="m" :value="m">{{ String(m).padStart(2, '0') }}</option>
+            <select
+              v-model="gen.month"
+              required
+              class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary"
+            >
+              <option
+                v-for="m in months"
+                :key="m"
+                :value="m"
+              >
+                {{ String(m).padStart(2, '0') }}
+              </option>
             </select>
           </div>
           <div>
             <label class="block text-xs text-app-text-muted mb-1">Năm</label>
-            <input v-model.number="gen.year" type="number" required
-              class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary" />
+            <input
+              v-model.number="gen.year"
+              type="number"
+              required
+              class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary"
+            >
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-app-text-muted mb-1">Từ ngày</label>
-            <input v-model="gen.from_date" type="date" required
-              class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary" />
+            <input
+              v-model="gen.from_date"
+              type="date"
+              required
+              class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary"
+            >
           </div>
           <div>
             <label class="block text-xs text-app-text-muted mb-1">Đến ngày</label>
-            <input v-model="gen.to_date" type="date" required
-              class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary" />
+            <input
+              v-model="gen.to_date"
+              type="date"
+              required
+              class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary"
+            >
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <AppButton variant="ghost" type="button" @click="closeGenerate">Hủy</AppButton>
-          <AppButton variant="primary" type="submit" :disabled="generating">
+          <AppButton
+            variant="ghost"
+            type="button"
+            @click="closeGenerate"
+          >
+            Hủy
+          </AppButton>
+          <AppButton
+            variant="primary"
+            type="submit"
+            :disabled="generating"
+          >
             {{ generating ? 'Đang tạo…' : 'Tạo kỳ' }}
           </AppButton>
         </div>
@@ -228,7 +342,6 @@ const months = Array.from({ length: 12 }, (_, i) => i + 1)
 
 // Inline detail state keyed by period name.
 const openDetail = ref(null)
-const detailErrors = ref({})
 
 const totalNeedReview = computed(() =>
   periods.value.reduce((sum, p) => sum + (p.total_need_review || 0), 0),

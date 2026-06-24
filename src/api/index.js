@@ -33,12 +33,16 @@ function notifySessionExpired() {
 
 export async function initCsrfToken() {
   try {
-    const res = await fetch('/api/method/gege_hr.gege_hr.utils.get_session_csrf_token', {
+    // NOTE: the live endpoint is gege_hr.api.auth.get_csrf_token (whitelisted
+    // allow_guest) — the old path `utils.get_session_csrf_token` never existed
+    // and 417'd on every bootstrap, leaving the in-memory token null.
+    const res = await fetch('/api/method/gege_hr.gege_hr.api.auth.get_csrf_token', {
       credentials: 'include',
     })
     const data = await res.json()
-    if (data.message) {
-      _csrfToken = data.message
+    const token = data?.message?.csrf_token
+    if (token) {
+      _csrfToken = token
       return _csrfToken
     }
   } catch (e) {
@@ -298,13 +302,13 @@ export async function getRoles() {
       limit: 200,
     })
     return rows.map(r => r.role).filter(Boolean)
-  } catch (e) {
+  } catch {
     return []
   }
 }
 
 // Initial pull on library load (optional, but helps avoid delay on first POST)
-initCsrfToken();
+initCsrfToken()
 
 // ---------------------------------------------------------------------------
 // gege_hr attendance API (plan v5 §10.2).
@@ -378,6 +382,15 @@ export function submitCorrectionRequest(p) {
   return frappeCall(`${ATT}.submit_correction_request`, p)
 }
 
+/**
+ * POST cancel_correction_request(name) → { name, status, message }.
+ * Cancels a Draft/Pending correction request server-side (Rejected + audit
+ * trail). Approved requests cannot be cancelled by the employee.
+ */
+export function cancelCorrectionRequest(name) {
+  return frappeCall(`${ATT}.cancel_correction_request`, { name })
+}
+
 // ---------------------------------------------------------------------------
 // gege_hr leave API (plan v5 §10.5).
 // Each function maps 1:1 to a whitelisted backend method
@@ -430,6 +443,132 @@ export function requestLeaveCancellation(name, reason) {
   return frappeCall(`${LEAVE}.request_cancellation`, { name, reason })
 }
 
+/** GET my_cancellation_requests(employee, from_date?, to_date?) → list of cancellation requests */
+export function fetchMyLeaveCancellations(employee, fromDate, toDate) {
+  return frappeCall(`${LEAVE}.my_cancellation_requests`, {
+    employee,
+    from_date: fromDate,
+    to_date: toDate,
+  })
+}
+
+/**
+ * GET all_cancellation_requests(status?, employee?, department?, from_date?, to_date?)
+ * → list (HR/Manager). `department` narrows the inbox to a team (resolved into
+ * a roster server-side — the cancellation DocType has no department column).
+ */
+export function fetchAllLeaveCancellations({ status, employee, department, fromDate, toDate } = {}) {
+  return frappeCall(`${LEAVE}.all_cancellation_requests`, {
+    status: status || '',
+    employee: employee || '',
+    department: department || '',
+    from_date: fromDate || '',
+    to_date: toDate || '',
+  })
+}
+
+/**
+ * GET cancellation_options() → { employees:[{value,label}], departments:[{value,label}] }
+ * Distinct employees + departments in the current non-terminal cancellation
+ * queue, so the SPA can populate the inbox filters (HR/Manager). Department is
+ * resolved per employee server-side.
+ */
+export function fetchCancellationOptions() {
+  return frappeCall(`${LEAVE}.cancellation_options`)
+}
+
+/** POST approve_cancellation({ name }) → { name, status, leave_cancelled } (HR/Manager) */
+export function approveLeaveCancellation(name) {
+  return frappeCall(`${LEAVE}.approve_cancellation`, { name })
+}
+
+/** POST reject_cancellation({ name, rejection_reason }) → { name, status } (HR/Manager) */
+export function rejectLeaveCancellation(name, rejectionReason) {
+  return frappeCall(`${LEAVE}.reject_cancellation`, {
+    name,
+    rejection_reason: rejectionReason,
+  })
+}
+
+/**
+ * POST bulk_approve_cancellations(names) → { total, succeeded, failed, counts }
+ * Approve many cancellation requests in one HR action. Each request is handled
+ * independently — one failure does not abort the rest (HR/Manager).
+ */
+export function bulkApproveLeaveCancellations(names) {
+  return frappeCall(`${LEAVE}.bulk_approve_cancellations`, { names })
+}
+
+/**
+ * POST bulk_reject_cancellations(names, rejection_reason) → { total, succeeded, failed, counts }
+ * Reject many cancellation requests with the same reason; each handled
+ * independently (HR/Manager).
+ */
+export function bulkRejectLeaveCancellations(names, rejectionReason) {
+  return frappeCall(`${LEAVE}.bulk_reject_cancellations`, {
+    names,
+    rejection_reason: rejectionReason || '',
+  })
+}
+
+/**
+ * GET pending_leave_approvals(blackout_only?, employee?, from_date?, to_date?)
+ * → list of Open Leave Applications for the HR approval inbox (HR/Manager).
+ * Row shape matches fetchMyLeaveApplications, plus the blackout custom fields
+ * (vn_requires_blackout_approval, vn_blackout_decision) when migrated.
+ */
+export function fetchPendingLeaveApprovals({ blackoutOnly = false, employee, department, fromDate, toDate } = {}) {
+  return frappeCall(`${LEAVE}.pending_leave_approvals`, {
+    blackout_only: blackoutOnly ? 1 : 0,
+    employee: employee || '',
+    department: department || '',
+    from_date: fromDate || '',
+    to_date: toDate || '',
+  })
+}
+
+/** POST approve_leave_application({ name }) → { name, status } (HR/Manager) */
+export function approveLeaveApplication(name) {
+  return frappeCall(`${LEAVE}.approve_leave_application`, { name })
+}
+
+/** POST reject_leave_application({ name, rejection_reason }) → { name, status } (HR/Manager) */
+export function rejectLeaveApplication(name, rejectionReason) {
+  return frappeCall(`${LEAVE}.reject_leave_application`, {
+    name,
+    rejection_reason: rejectionReason,
+  })
+}
+
+/**
+ * GET leave_approval_options() → { employees:[{value,label}], departments:[{value,label}] }
+ * Distinct employees + departments present in the current Open leave queue, so
+ * the SPA can populate the inbox filters (HR/Manager).
+ */
+export function fetchLeaveApprovalOptions() {
+  return frappeCall(`${LEAVE}.leave_approval_options`)
+}
+
+/**
+ * POST bulk_approve_leave_applications({ names }) → { total, succeeded, failed, counts }
+ * Approve many Open Leave Applications in one HR action; a single failure is
+ * recorded in `failed` and does not abort the rest (HR/Manager).
+ */
+export function bulkApproveLeaveApplications(names) {
+  return frappeCall(`${LEAVE}.bulk_approve_leave_applications`, { names })
+}
+
+/**
+ * POST bulk_reject_leave_applications({ names, rejection_reason }) → { total, succeeded, failed, counts }
+ * Reject many Open Leave Applications in one HR action (HR/Manager).
+ */
+export function bulkRejectLeaveApplications(names, rejectionReason) {
+  return frappeCall(`${LEAVE}.bulk_reject_leave_applications`, {
+    names,
+    rejection_reason: rejectionReason || '',
+  })
+}
+
 // ---------------------------------------------------------------------------
 // gege_hr overtime API (plan v5 §10.4).
 // Each function maps 1:1 to a whitelisted backend method
@@ -460,6 +599,109 @@ export function fetchMyOvertimeRequests(employee, fromDate, toDate) {
  */
 export function submitOvertimeRequest(p) {
   return frappeCall(`${OVERTIME}.submit_overtime_request`, p)
+}
+
+/**
+ * POST cancel_overtime_request(name) → { name, status, message }.
+ * Cancels a Draft/Pending OT request server-side (Rejected + audit trail).
+ * Approved/Confirmed requests cannot be cancelled by the employee.
+ */
+export function cancelOvertimeRequest(name) {
+  return frappeCall(`${OVERTIME}.cancel_overtime_request`, { name })
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr advance API (plan v5 §10.5 / doctype-design §23).
+// Each function maps 1:1 to a whitelisted backend method
+// `gege_hr.gege_hr.api.advance.<fn>`. They degrade gracefully: callers
+// should treat network/PermissionError as "endpoint not shipped yet".
+// ---------------------------------------------------------------------------
+
+const ADVANCE = 'gege_hr.gege_hr.api.advance'
+
+/**
+ * GET my_advance_requests(employee, from_date?, to_date?) → list of VN Salary
+ * Advance Request rows (doctype-design §23). Row shape: { name, employee,
+ * employee_name, company, posting_date, requested_amount, eligible_amount,
+ * approved_amount, repayment_plan, workflow_state, payment_status, reason }.
+ */
+export function fetchMyAdvanceRequests(employee, fromDate, toDate) {
+  return frappeCall(`${ADVANCE}.my_advance_requests`, {
+    employee,
+    from_date: fromDate || '',
+    to_date: toDate || '',
+  })
+}
+
+/**
+ * GET preview_eligibility(employee, requested_amount) → { policy, eligible_amount,
+ * within_limit }. Live eligible-amount preview for the SPA form (no row created).
+ */
+export function previewAdvanceEligibility(employee, requestedAmount) {
+  return frappeCall(`${ADVANCE}.preview_eligibility`, {
+    employee,
+    requested_amount: requestedAmount || 0,
+  })
+}
+
+/**
+ * POST submit_advance_request → { name, status, eligible_amount, message }.
+ * @param {object} p { employee, posting_date, requested_amount, reason?,
+ *                     repayment_plan?, salary_advance_policy?, payroll_period? }
+ */
+export function submitAdvanceRequest(p) {
+  return frappeCall(`${ADVANCE}.submit_advance_request`, p)
+}
+
+/**
+ * POST cancel_advance_request(name) → { name, status, message }.
+ * Cancels a Draft/Pending advance request server-side (Rejected + audit trail).
+ * Approved/Paid requests cannot be cancelled by the employee.
+ */
+export function cancelAdvanceRequest(name) {
+  return frappeCall(`${ADVANCE}.cancel_advance_request`, { name })
+}
+
+/**
+ * GET all_advance_requests(status?, from_date?, to_date?) → list of VN Salary
+ * Advance Request rows across ALL employees. Manager-only (HR/Payroll Manager).
+ * Drives the SPA "Mark Paid / Reverse" admin panel. Optional `status` filters
+ * workflow_state (e.g. 'Approved'/'Paid'); optional date window on posting_date.
+ */
+export function fetchAllAdvanceRequests(status = '', fromDate = '', toDate = '') {
+  return frappeCall(`${ADVANCE}.all_advance_requests`, {
+    status: status || undefined,
+    from_date: fromDate || undefined,
+    to_date: toDate || undefined,
+  })
+}
+
+/**
+ * POST mark_paid(name, payment_entry?) → { name, status, additional_salary,
+ * payment_status, message }.
+ * HR/Payroll Manager only: records that an approved advance has been paid out,
+ * transitioning it to `Paid` and materialising the linked ERPNext Additional
+ * Salary deduction (via the DocType on_update hook).
+ */
+export function markAdvancePaid(name, paymentEntry = '') {
+  return frappeCall(`${ADVANCE}.mark_paid`, {
+    name,
+    payment_entry: paymentEntry || undefined,
+  })
+}
+
+/**
+ * POST reverse_advance_payment(name, cancel_request=false) →
+ * { name, status, additional_salary, payment_status, reversed, message }.
+ * HR/Payroll Manager only: undoes a Paid advance — cancels its linked
+ * ERPNext Additional Salary deduction and returns the request to `Approved`
+ * (or fully `Cancelled` when cancel_request=true).
+ */
+export function reverseAdvancePayment(name, cancelRequest = false) {
+  return frappeCall(`${ADVANCE}.reverse_advance_payment`, {
+    name,
+    cancel_request: cancelRequest || undefined,
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -594,6 +836,15 @@ export function rejectRequest(p) {
  */
 export function bulkApprove(p) {
   return frappeCall(`${APPROVAL}.bulk_approve`, p)
+}
+
+/**
+ * POST approval.bulk_reject (plan v5 §10.6) →
+ *   { rejected: Number, failed: Number, message }.
+ * @param {object} p { names: string[], request_type: string, comment? }
+ */
+export function bulkReject(p) {
+  return frappeCall(`${APPROVAL}.bulk_reject`, p)
 }
 
 // ---------------------------------------------------------------------------
@@ -794,7 +1045,30 @@ export function resolveException(p) {
  *   on_leave_today, company_attendance_rate, total_exceptions, locked_periods }
  */
 export function fetchHrDashboard({ company = '', month = '', year = '' } = {}) {
-  return frappeCall(`gege_hr.gege_hr.api.dashboard.get_employee_dashboard`, {
+  return frappeCall('gege_hr.gege_hr.api.dashboard.get_employee_dashboard', {
+    company: company || '',
+    period_month: month || '',
+    period_year: year || '',
+  })
+}
+
+/**
+ * GET dashboard.get_attendance_report (plan v5 §10.9 / §13) → per-employee
+ * attendance / OT / leave report for a calendar month. HR-User+ scoped.
+ * @param {object} p { company?, month, year }
+ * @returns { company, period_month, period_year, from_date, to_date,
+ *   employees: [{ employee, employee_name, department, branch, company,
+ *     present_days, absent_days, paid_leave_days, unpaid_leave_days,
+ *     holiday_days, leave_days, regular_hours, overtime_hours,
+ *     overtime_night_hours, late_count, late_minutes, early_leave_minutes,
+ *     payable_days, need_review_count }],
+ *   totals: { total_employees, total_present_days, total_absent_days,
+ *     total_leave_days, total_paid_leave_days, total_unpaid_leave_days,
+ *     total_overtime_hours, total_late_minutes, total_need_review,
+ *     total_payable_days } }
+ */
+export function fetchAttendanceReport({ company = '', month = '', year = '' } = {}) {
+  return frappeCall('gege_hr.gege_hr.api.dashboard.get_attendance_report', {
     company: company || '',
     period_month: month || '',
     period_year: year || '',
@@ -901,4 +1175,311 @@ export function fetchDeviceSyncStatus({ deviceId = '' } = {}) {
  */
 export function listDevices() {
   return frappeCall(`${DEVICE}.list_devices`, {})
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr audit log API (plan v5 §13.5 / doctype-design §26).
+// Fronts the VN Audit Event DocType. Rows are written programmatically by the
+// sensitive flows (leave/OT/correction/advance submit/approve, monthly lock,
+// payroll calculate/approve/publish, work-session recalc) and read here.
+// ---------------------------------------------------------------------------
+
+const AUDIT = 'gege_hr.gege_hr.api.audit'
+
+/**
+ * GET audit.audit_events → VN Audit Event rows (doctype-design §26). HR/System
+ * read-only. Row shape: { name, audit_type, company, employee, work_date,
+ *   actor, actor_ip, reference_doctype, reference_name, description,
+ *   old_value, new_value, created_at }.
+ * @param {object} p { company?, employee?, audit_type?, category?, from_date?, to_date?, limit? }
+ */
+export function fetchAuditEvents({
+  company = '',
+  employee = '',
+  audit_type = '',
+  category = '',
+  from_date = '',
+  to_date = '',
+  limit = 200,
+} = {}) {
+  return frappeCall(`${AUDIT}.audit_events`, {
+    company,
+    employee,
+    audit_type,
+    category,
+    from_date,
+    to_date,
+    limit,
+  })
+}
+
+/**
+ * GET audit.audit_categories → coarse category → types map for the filter UI.
+ * @returns {{ categories: Object<string,string[]>, types: string[] }}
+ */
+export function fetchAuditCategories() {
+  return frappeCall(`${AUDIT}.audit_categories`, {})
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr leave handover API (plan v5 §11.5 / doctype-design §32 — Post-MVP).
+// Fronts the VN Leave Handover Task DocType. A departing employee (from_employee)
+// hands in-flight work to to_employee, who drives Pending → In Progress →
+// Completed (or Cancelled). Notification is pushed on create + on terminal
+// transitions by the backend (best-effort).
+// ---------------------------------------------------------------------------
+
+const HANDOVER = 'gege_hr.gege_hr.api.handover'
+
+/**
+ * GET handover.my_handovers → tasks handed *to* the caller (the receiver must
+ * action them). Empty list if the caller has no Employee record or the table
+ * is missing. Row shape: { name, leave_application, from_employee, to_employee,
+ *   handover_date, status, description, attachment, completed_at, completed_by,
+ *   note, docstatus, owner, modified }.
+ * @param {object} p { status? } (Pending / In Progress / Completed / Cancelled)
+ */
+export function fetchMyHandovers({ status = '' } = {}) {
+  return frappeCall(`${HANDOVER}.my_handovers`, { status })
+}
+
+/**
+ * GET handover.leave_handovers → manager list (HR sees all; otherwise scoped to
+ * the caller's involvement as from/to employee). Same row shape as above.
+ * @param {object} p { leave_application?, employee?, status? }
+ */
+export function fetchAllHandovers({ leaveApplication = '', employee = '', status = '' } = {}) {
+  return frappeCall(`${HANDOVER}.leave_handovers`, {
+    leave_application: leaveApplication,
+    employee,
+    status,
+  })
+}
+
+/**
+ * POST handover.create_handover → mint a Pending task (manager or the departing
+ * employee themselves). @returns {{ name, status, message }}
+ * @param {object} p { leave_application, from_employee, to_employee, handover_date,
+ *   description, attachment?, note?, status? }
+ */
+export function createHandover({
+  leaveApplication = '',
+  fromEmployee = '',
+  toEmployee = '',
+  handoverDate = '',
+  description = '',
+  attachment = '',
+  note = '',
+  status = 'Pending',
+} = {}) {
+  return frappeCall(`${HANDOVER}.create_handover`, {
+    leave_application: leaveApplication,
+    from_employee: fromEmployee,
+    to_employee: toEmployee,
+    handover_date: handoverDate,
+    description,
+    attachment: attachment || undefined,
+    note: note || undefined,
+    status,
+  })
+}
+
+/**
+ * POST handover.update_handover_status → drive the lifecycle. Completing stamps
+ * completed_at/by. @returns {{ name, status, message }}
+ * @param {object} p { name, status, note? }
+ */
+export function updateHandoverStatus({ name = '', status = '', note = '' } = {}) {
+  return frappeCall(`${HANDOVER}.update_handover_status`, {
+    name,
+    status,
+    note: note || undefined,
+  })
+}
+
+/**
+ * GET handover.suggest_handover_receivers → ranked candidate receivers for a
+ * handover (direct reports → same-department peers → manager), excluding self.
+ * Powers the auto-suggest quick-pick in the Handover create form. Empty list
+ * when the backend is not shipped or the employee has no colleagues.
+ * @param {object} p { employee? } — defaults to the caller's employee on the server
+ * @returns {Promise<Array<{ name, label, reason }>>}
+ */
+export function suggestHandoverReceivers({ employee = '' } = {}) {
+  return frappeCall(`${HANDOVER}.suggest_handover_receivers`, { employee })
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr leave blackout API (plan v5 §11.4 / doctype-design §31 — Post-MVP).
+// Fronts the VN Leave Blackout Period DocType. HR Manager can mint/edit/delete
+// date windows during which leave of a given type (or all) is restricted:
+// Warning (allow + flag), Block (hard reject) or Require HR Approval. The leave
+// preview/apply flow consults evaluate_leave_blackout via the same backend.
+// ---------------------------------------------------------------------------
+
+const BLACKOUT = 'gege_hr.gege_hr.api.leave_blackout'
+
+/**
+ * GET leave_blackout.blackout_periods → list of rules. Row shape:
+ * { name, blackout_name, company, branch, department, from_date, to_date,
+ *   applies_to_leave_type, is_active, action, reason, modified }.
+ * @param {object} p { company?, appliesToLeaveType?, isActive? }
+ */
+export function fetchBlackouts({ company = '', appliesToLeaveType = '', isActive = null } = {}) {
+  return frappeCall(`${BLACKOUT}.blackout_periods`, {
+    company: company || undefined,
+    applies_to_leave_type: appliesToLeaveType || undefined,
+    is_active: isActive,
+  })
+}
+
+/**
+ * POST leave_blackout.evaluate_leave_blackout → decide for a leave window.
+ * @returns {{ blocked, requires_approval, warnings: string[], matched: object[] }}
+ * @param {object} p { fromDate, toDate, leaveType?, company?, employee? }
+ *
+ * The leave form knows the employee (not the company); pass `employee` and the
+ * backend resolves the company from the Employee record so the decision is
+ * scoped to the right company's rules.
+ */
+export function evaluateLeaveBlackout({ fromDate = '', toDate = '', leaveType = '', company = '', employee = '' } = {}) {
+  return frappeCall(`${BLACKOUT}.evaluate_leave_blackout`, {
+    from_date: fromDate,
+    to_date: toDate,
+    leave_type: leaveType || undefined,
+    company: company || undefined,
+    employee: employee || undefined,
+  })
+}
+
+/**
+ * POST leave_blackout.create_blackout → mint a rule (HR Manager only).
+ * @returns {{ name, action, message }}
+ * @param {object} p { blackoutName, company, fromDate, toDate, reason,
+ *   branch?, department?, appliesToLeaveType?, isActive?, action? }
+ */
+export function createBlackout({
+  blackoutName = '',
+  company = '',
+  fromDate = '',
+  toDate = '',
+  reason = '',
+  branch = '',
+  department = '',
+  appliesToLeaveType = '',
+  isActive = true,
+  action = 'Warning',
+} = {}) {
+  return frappeCall(`${BLACKOUT}.create_blackout`, {
+    blackout_name: blackoutName,
+    company,
+    from_date: fromDate,
+    to_date: toDate,
+    reason,
+    branch: branch || undefined,
+    department: department || undefined,
+    applies_to_leave_type: appliesToLeaveType || undefined,
+    is_active: isActive,
+    action,
+  })
+}
+
+/**
+ * POST leave_blackout.update_blackout → edit an existing rule (HR Manager).
+ * Sends only the supported mutable fields alongside `name`.
+ * @returns {{ name, message }}
+ * @param {object} p { name, fields: {...} }
+ */
+export function updateBlackout({ name = '', fields = {} } = {}) {
+  return frappeCall(`${BLACKOUT}.update_blackout`, {
+    name,
+    ...fields,
+  })
+}
+
+/**
+ * POST leave_blackout.delete_blackout → remove a rule (HR Manager).
+ * @returns {{ name, deleted, message? }}
+ */
+export function deleteBlackout({ name = '' } = {}) {
+  return frappeCall(`${BLACKOUT}.delete_blackout`, { name })
+}
+
+// ---------------------------------------------------------------------------
+// gege_hr leave calendar API (plan v5 §11.3 / doctype-design §29 — Post-MVP).
+// Fronts the VN Leave Calendar Cache DocType. Builds / fetches / invalidates a
+// month of Approved leave data as JSON so the SPA calendar renders in one
+// read. HR can scope by company / branch / department and force a refresh.
+// ---------------------------------------------------------------------------
+
+const CALENDAR = 'gege_hr.gege_hr.api.leave_calendar'
+
+/**
+ * GET leave_calendar.get_leave_calendar → month of Approved leave rows.
+ * Serves the cached row when fresh; otherwise builds (and stores) a new one.
+ * @returns {{ cache_key, data: Array<{name, employee, employee_name,
+ *   leave_type, from_date, to_date, total_leave_days}>, generated_at,
+ *   from_cache: boolean }}
+ * @param {object} p { company, year, month, branch?, department?, forceRefresh? }
+ */
+export function getLeaveCalendar({
+  company = '',
+  year = '',
+  month = '',
+  branch = '',
+  department = '',
+  forceRefresh = false,
+} = {}) {
+  return frappeCall(`${CALENDAR}.get_leave_calendar`, {
+    company,
+    year,
+    month,
+    branch: branch || undefined,
+    department: department || undefined,
+    force_refresh: forceRefresh,
+  })
+}
+
+/**
+ * POST leave_calendar.build_leave_calendar → force a (re)build of the cache
+ * row for the scope (HR only).
+ * @returns {{ cache_key, data, generated_at, from_cache: false }}
+ * @param {object} p { company, year, month, branch?, department? }
+ */
+export function buildLeaveCalendar({
+  company = '',
+  year = '',
+  month = '',
+  branch = '',
+  department = '',
+} = {}) {
+  return frappeCall(`${CALENDAR}.build_leave_calendar`, {
+    company,
+    year,
+    month,
+    branch: branch || undefined,
+    department: department || undefined,
+  })
+}
+
+/**
+ * POST leave_calendar.invalidate_leave_calendar → drop a cache row so the
+ * next read rebuilds it (HR only).
+ * @returns {{ cache_key, invalidated: boolean, message? }}
+ * @param {object} p { company, year, month, branch?, department? }
+ */
+export function invalidateLeaveCalendar({
+  company = '',
+  year = '',
+  month = '',
+  branch = '',
+  department = '',
+} = {}) {
+  return frappeCall(`${CALENDAR}.invalidate_leave_calendar`, {
+    company,
+    year,
+    month,
+    branch: branch || undefined,
+    department: department || undefined,
+  })
 }

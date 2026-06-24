@@ -16,7 +16,10 @@
       v-if="animation === 'spin'"
       class="w-5 h-5 border-2 border-current/40 border-t-current rounded-full animate-spin"
     />
-    <span v-else-if="icon" class="text-xl leading-none">{{ icon }}</span>
+    <span
+      v-else-if="icon"
+      class="text-xl leading-none"
+    >{{ icon }}</span>
     <span>{{ label }}</span>
   </button>
 </template>

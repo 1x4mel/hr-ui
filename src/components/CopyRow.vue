@@ -1,12 +1,22 @@
 <template>
   <div class="flex flex-wrap items-center gap-2 text-[11px] group/copy">
-    <span v-if="label" class="text-app-text-muted uppercase text-[9px] font-black tracking-widest w-14 shrink-0">{{ label }}:</span>
+    <span
+      v-if="label"
+      class="text-app-text-muted uppercase text-[9px] font-black tracking-widest w-14 shrink-0"
+    >{{ label }}:</span>
     <div class="flex-1 min-w-0">
       <slot>
-        <span class="font-mono font-bold" :class="value ? valueColor : 'text-app-text-muted'">{{ value || '—' }}</span>
+        <span
+          class="font-mono font-bold"
+          :class="value ? valueColor : 'text-app-text-muted'"
+        >{{ value || '—' }}</span>
       </slot>
     </div>
-    <CopyButton v-if="value && copyable" :text="String(value)" :title="copyTitle" />
+    <CopyButton
+      v-if="value && copyable"
+      :text="String(value)"
+      :title="copyTitle"
+    />
   </div>
 </template>
 

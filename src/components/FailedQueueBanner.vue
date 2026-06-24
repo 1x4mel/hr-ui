@@ -1,6 +1,9 @@
 <template>
   <Transition name="banner">
-    <div v-if="visible" class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3 mb-3">
+    <div
+      v-if="visible"
+      class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3 mb-3"
+    >
       <div class="flex items-start gap-3">
         <span class="text-xl leading-none mt-0.5">{{ syncing ? '🔄' : '⚠️' }}</span>
         <div class="min-w-0 flex-1">

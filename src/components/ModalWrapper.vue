@@ -10,7 +10,7 @@
         <div
           class="absolute inset-0 bg-black/60 backdrop-blur-sm"
           @click="!persistent && $emit('update:modelValue', false)"
-        ></div>
+        />
 
         <!-- Modal Panel -->
         <div
@@ -28,7 +28,10 @@
           </div>
 
           <!-- Footer -->
-          <div v-if="$slots.footer" class="px-8 pb-8 pt-4 flex gap-4 justify-end">
+          <div
+            v-if="$slots.footer"
+            class="px-8 pb-8 pt-4 flex gap-4 justify-end"
+          >
             <slot name="footer" />
           </div>
         </div>

@@ -1,10 +1,10 @@
 <template>
   <button
-    @click.stop="handleCopy"
     class="shrink-0 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-lg border transition-all active:scale-95"
     :class="copied
       ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30'
       : 'bg-app-bg/50 text-app-text-secondary border-app-border hover:bg-indigo-500/10 hover:text-indigo-600 hover:border-indigo-500/30'"
+    @click.stop="handleCopy"
   >
     {{ copied ? '✓ Đã copy' : 'Copy' }}
   </button>

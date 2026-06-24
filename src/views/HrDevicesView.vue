@@ -1,6 +1,10 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="🖨️" title="Thiết bị chấm công" subtitle="Đồng bộ máy chấm công & tải log thủ công" />
+    <PageHeader
+      icon="🖨️"
+      title="Thiết bị chấm công"
+      subtitle="Đồng bộ máy chấm công & tải log thủ công"
+    />
 
     <div class="mt-4 flex-1 max-w-4xl mx-auto w-full space-y-4">
       <!-- Toolbar -->
@@ -10,38 +14,74 @@
           type="search"
           placeholder="Lọc theo tên / mã thiết bị…"
           class="flex-1 min-w-[160px] bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary placeholder:text-app-text-muted"
-        />
-        <AppButton variant="ghost" size="sm" :loading="loading" @click="reload({ force: true })">
+        >
+        <AppButton
+          variant="ghost"
+          size="sm"
+          :loading="loading"
+          @click="reload({ force: true })"
+        >
           <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Tải lại' }}
         </AppButton>
-        <AppButton variant="ghost" size="sm" @click="uploadOpen = true">
+        <AppButton
+          variant="ghost"
+          size="sm"
+          @click="uploadOpen = true"
+        >
           <span class="mr-1">⬆️</span>Tải log
         </AppButton>
       </div>
 
       <!-- Summary tiles -->
-      <div v-if="devices.length || loading" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <StatTile label="Thiết bị" :value="devices.length" />
-        <StatTile label="Trực tuyến" :value="countStatus('Online')" />
-        <StatTile label="Mất kết nối" :value="countStatus('Offline')" />
-        <StatTile label="Ngưng HĐ" :value="countStatus('Inactive')" />
+      <div
+        v-if="devices.length || loading"
+        class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+      >
+        <StatTile
+          label="Thiết bị"
+          :value="devices.length"
+        />
+        <StatTile
+          label="Trực tuyến"
+          :value="countStatus('Online')"
+        />
+        <StatTile
+          label="Mất kết nối"
+          :value="countStatus('Offline')"
+        />
+        <StatTile
+          label="Ngưng HĐ"
+          :value="countStatus('Inactive')"
+        />
       </div>
 
       <!-- States -->
-      <div v-if="loading && !devices.length" class="flex justify-center py-10"><LoadingSpinner /></div>
+      <div
+        v-if="loading && !devices.length"
+        class="flex justify-center py-10"
+      >
+        <LoadingSpinner />
+      </div>
 
       <div
         v-else-if="unavailable"
         class="bg-amber-500/10 border border-amber-500/30 text-amber-500 rounded-2xl px-4 py-6 text-center"
       >
-        <p class="text-sm font-semibold">Tính năng đồng bộ thiết bị chưa khả dụng</p>
+        <p class="text-sm font-semibold">
+          Tính năng đồng bộ thiết bị chưa khả dụng
+        </p>
         <p class="text-xs mt-1 text-app-text-secondary">
           Danh sách thiết bị (VN Attendance Device) hoặc endpoint
           <code class="text-app-text-muted">device.list_devices</code> chưa được cài đặt trên hệ thống.
         </p>
       </div>
 
-      <p v-else-if="error && !devices.length" class="text-xs text-amber-500 text-center px-4 py-2">{{ error }}</p>
+      <p
+        v-else-if="error && !devices.length"
+        class="text-xs text-amber-500 text-center px-4 py-2"
+      >
+        {{ error }}
+      </p>
 
       <EmptyState
         v-else-if="!filteredDevices.length"
@@ -51,14 +91,19 @@
       />
 
       <!-- Device list -->
-      <ul v-else class="space-y-2">
+      <ul
+        v-else
+        class="space-y-2"
+      >
         <li
           v-for="d in filteredDevices"
           :key="d.device_code || d.device_id || d.name"
           class="bg-app-surface border border-app-border rounded-2xl px-4 py-3"
         >
           <div class="flex items-start gap-3">
-            <div class="text-xl shrink-0">{{ deviceTypeIcon(d.device_type) }}</div>
+            <div class="text-xl shrink-0">
+              {{ deviceTypeIcon(d.device_type) }}
+            </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <p class="text-sm font-semibold text-app-text-primary truncate">
@@ -86,7 +131,9 @@
               :loading="syncingId === deviceId(d)"
               :disabled="!deviceId(d) || deviceStatus(d) === 'Inactive'"
               @click="onSync(d)"
-            >🔄 Đồng bộ ngay</AppButton>
+            >
+              🔄 Đồng bộ ngay
+            </AppButton>
           </div>
         </li>
       </ul>
@@ -96,7 +143,9 @@
     <ModalWrapper v-model="uploadOpen">
       <template #header>
         <div class="px-8 pt-6 pb-2">
-          <h3 class="text-app-text-primary font-bold text-lg">Tải log chấm công thủ công</h3>
+          <h3 class="text-app-text-primary font-bold text-lg">
+            Tải log chấm công thủ công
+          </h3>
         </div>
       </template>
       <div class="px-8 space-y-3">
@@ -109,13 +158,35 @@
           rows="8"
           placeholder="2026-06-21 08:02, HR-EMP-0001, IN, DEV-01&#10;2026-06-21 17:35, HR-EMP-0001, OUT, DEV-01"
           class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-xs font-mono text-app-text-primary placeholder:text-app-text-muted"
-        ></textarea>
-        <p v-if="uploadError" class="text-xs text-red-500">{{ uploadError }}</p>
-        <p v-if="uploadResult" class="text-xs text-emerald-500">{{ uploadResult }}</p>
+        />
+        <p
+          v-if="uploadError"
+          class="text-xs text-red-500"
+        >
+          {{ uploadError }}
+        </p>
+        <p
+          v-if="uploadResult"
+          class="text-xs text-emerald-500"
+        >
+          {{ uploadResult }}
+        </p>
       </div>
       <template #footer>
-        <AppButton variant="neutral" size="sm" @click="uploadOpen = false">Đóng</AppButton>
-        <AppButton variant="primary" size="sm" :loading="uploading" :disabled="!uploadText.trim()" @click="onUpload">
+        <AppButton
+          variant="neutral"
+          size="sm"
+          @click="uploadOpen = false"
+        >
+          Đóng
+        </AppButton>
+        <AppButton
+          variant="primary"
+          size="sm"
+          :loading="uploading"
+          :disabled="!uploadText.trim()"
+          @click="onUpload"
+        >
           <span class="mr-1">⬆️</span>Tải lên
         </AppButton>
       </template>

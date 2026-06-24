@@ -1,14 +1,17 @@
 <template>
-  <div class="relative w-full" ref="containerRef">
+  <div
+    ref="containerRef"
+    class="relative w-full"
+  >
     <div 
       class="flex items-center input-field cursor-text relative"
-      @click="openDropdown"
       :class="{ 'ring-1 ring-indigo-500 border-indigo-500': isOpen, '!p-0': compact }"
+      @click="openDropdown"
     >
       <input
         ref="inputRef"
-        type="text"
         v-model="searchQuery"
+        type="text"
         :placeholder="displayPlaceholder"
         class="w-full bg-transparent outline-none text-app-text-primary px-3 py-2 text-sm"
         :class="{ '!py-1 !text-xs px-2': compact }"
@@ -18,13 +21,38 @@
         @keydown.enter.prevent="selectHighlighted"
         @keydown.esc.prevent="closeDropdown"
         @keydown.tab="closeDropdown"
-      />
+      >
       <div class="absolute right-2 flex items-center gap-1">
-        <button v-if="clearable && modelValue" @mousedown.prevent="clearValue" class="w-4 h-4 flex items-center justify-center rounded-full bg-app-text-muted/30 hover:bg-app-text-muted/50 transition text-app-text-muted pointer-events-auto">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" /></svg>
+        <button
+          v-if="clearable && modelValue"
+          class="w-4 h-4 flex items-center justify-center rounded-full bg-app-text-muted/30 hover:bg-app-text-muted/50 transition text-app-text-muted pointer-events-auto"
+          @mousedown.prevent="clearValue"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-2.5 h-2.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="3"
+            d="M6 18L18 6M6 6l12 12"
+          /></svg>
         </button>
         <div class="text-app-text-muted pointer-events-none">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+          <svg
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M19 9l-7 7-7-7"
+          /></svg>
         </div>
       </div>
     </div>
@@ -38,8 +66,16 @@
         :style="dropdownStyle"
       >
         <ul class="py-1 m-0 list-none p-0">
-          <li v-if="asyncLoading" class="px-3 py-2 text-xs text-app-text-muted bg-app-surface">Đang tìm...</li>
-          <li v-else-if="displayedOptions.length === 0" class="px-3 py-2 text-xs text-app-text-muted bg-app-surface">
+          <li
+            v-if="asyncLoading"
+            class="px-3 py-2 text-xs text-app-text-muted bg-app-surface"
+          >
+            Đang tìm...
+          </li>
+          <li
+            v-else-if="displayedOptions.length === 0"
+            class="px-3 py-2 text-xs text-app-text-muted bg-app-surface"
+          >
             Không tìm thấy kết quả phù hợp
           </li>
           <li
@@ -56,9 +92,15 @@
             @mouseover="!opt.disabled && (highlightedIndex = index)"
           >
             <span>{{ opt.label }}</span>
-            <span v-if="opt.description" class="block text-[10px] opacity-60 truncate">{{ opt.description }}</span>
+            <span
+              v-if="opt.description"
+              class="block text-[10px] opacity-60 truncate"
+            >{{ opt.description }}</span>
           </li>
-          <li v-if="!asyncSearchFn && filteredOptions.length > 50" class="px-3 py-2 text-[10px] text-app-text-muted italic border-t border-app-border/30 bg-app-bg/10">
+          <li
+            v-if="!asyncSearchFn && filteredOptions.length > 50"
+            class="px-3 py-2 text-[10px] text-app-text-muted italic border-t border-app-border/30 bg-app-bg/10"
+          >
             Và {{ filteredOptions.length - 50 }} kết quả khác...
           </li>
         </ul>
@@ -111,9 +153,9 @@ const containerRef = ref(null)
 const inputRef = ref(null)
 const dropdownRef = ref(null)
 const dropdownStyle = ref({
-    top: '0px',
-    left: '0px',
-    width: '0px'
+  top: '0px',
+  left: '0px',
+  width: '0px'
 })
 
 const asyncSelectedLabel = ref('')
@@ -157,7 +199,7 @@ watch(searchQuery, (val) => {
 })
 
 const displayedOptions = computed(() => {
-    return props.asyncSearchFn ? filteredOptions.value : filteredOptions.value.slice(0, 50)
+  return props.asyncSearchFn ? filteredOptions.value : filteredOptions.value.slice(0, 50)
 })
 
 watch(isOpen, (val) => {
@@ -183,21 +225,21 @@ watch(isOpen, (val) => {
 
 let rafId = null
 function updateDropdownPosition() {
-    if (!containerRef.value || !isOpen.value) return
+  if (!containerRef.value || !isOpen.value) return
     
-    if (rafId) cancelAnimationFrame(rafId)
+  if (rafId) cancelAnimationFrame(rafId)
     
-    rafId = requestAnimationFrame(() => {
-        const rect = containerRef.value.getBoundingClientRect()
-        // Vì dropdown là 'fixed', tọa độ top/left phải khớp với rect của viewport
-        // KHÔNG cộng window.scrollY/X vì như vậy sẽ khiến vị trí bị sai khi ở trong Modal
-        dropdownStyle.value = {
-            top: `${rect.bottom + 4}px`,
-            left: `${rect.left}px`,
-            width: `${rect.width}px`,
-            opacity: 1 // Đảm bảo hiện ra ngay
-        }
-    })
+  rafId = requestAnimationFrame(() => {
+    const rect = containerRef.value.getBoundingClientRect()
+    // Vì dropdown là 'fixed', tọa độ top/left phải khớp với rect của viewport
+    // KHÔNG cộng window.scrollY/X vì như vậy sẽ khiến vị trí bị sai khi ở trong Modal
+    dropdownStyle.value = {
+      top: `${rect.bottom + 4}px`,
+      left: `${rect.left}px`,
+      width: `${rect.width}px`,
+      opacity: 1 // Đảm bảo hiện ra ngay
+    }
+  })
 }
 
 watch(() => props.modelValue, async (val) => {
@@ -241,7 +283,7 @@ function openDropdown() {
   if (!isOpen.value) {
     isOpen.value = true
     nextTick(() => {
-        if(inputRef.value) inputRef.value.focus()
+      if(inputRef.value) inputRef.value.focus()
     })
   }
 }

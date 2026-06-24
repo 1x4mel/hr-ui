@@ -66,7 +66,7 @@ export function useShift() {
         try {
           const rows = await fetchShiftTypeOptions(employee)
           shiftTypeOptions.value = Array.isArray(rows) ? rows : []
-        } catch (err) {
+        } catch {
           // Non-fatal: the schedule list does not depend on options.
           shiftTypeOptions.value = []
         } finally {

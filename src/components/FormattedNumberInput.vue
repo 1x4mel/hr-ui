@@ -12,7 +12,7 @@
     @focus="onFocus"
     @blur="onBlur"
     @input="onInput"
-  />
+  >
 </template>
 
 <script setup>
@@ -57,7 +57,7 @@ function onBlur() {
 
 function onInput(e) {
   const raw = e.target.value
-  const cleaned = raw.replace(/[^0-9.,\-]/g, '')
+  const cleaned = raw.replace(/[^0-9.,-]/g, '')
   rawText.value = cleaned
   const num = parseLocal(cleaned)
   emit('update:modelValue', num)

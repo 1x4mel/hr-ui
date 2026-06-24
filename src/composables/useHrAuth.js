@@ -53,7 +53,7 @@ export function useHrAuth() {
     let me = null
     try {
       me = await frappeCall('gege_hr.gege_hr.api.auth.me')
-    } catch (e) {
+    } catch {
       // gege_hr backend not available — vanilla Frappe fallback.
       me = null
     }

@@ -1,9 +1,16 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="💵" title="Phiếu lương" subtitle="Lịch sử phiếu lương của bạn" />
+    <PageHeader
+      icon="💵"
+      title="Phiếu lương"
+      subtitle="Lịch sử phiếu lương của bạn"
+    />
 
     <!-- Account not linked to an employee (plan §16 edge case) -->
-    <div v-if="!employee" class="mt-4">
+    <div
+      v-if="!employee"
+      class="mt-4"
+    >
       <EmptyState
         icon="👤"
         text="Tài khoản chưa liên kết nhân viên"
@@ -17,16 +24,29 @@
         <div class="flex items-center justify-between gap-2">
           <div class="text-sm text-app-text-secondary">
             <span class="text-app-text-muted">Nhân viên:</span>
-            <span class="font-semibold text-app-text-primary">{{ employee }}</span>
+            <span class="font-semibold text-app-text-primary">{{ employee?.employee_name || employee?.name }}</span>
           </div>
-          <AppButton variant="ghost" size="sm" @click="reload" :disabled="loading">
+          <AppButton
+            variant="ghost"
+            size="sm"
+            :disabled="loading"
+            @click="reload"
+          >
             <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Làm mới' }}
           </AppButton>
         </div>
 
-        <div v-if="loading" class="flex justify-center py-10"><LoadingSpinner /></div>
+        <div
+          v-if="loading"
+          class="flex justify-center py-10"
+        >
+          <LoadingSpinner />
+        </div>
 
-        <p v-else-if="error && !payslips.length" class="text-xs text-amber-500 text-center px-4 py-2">
+        <p
+          v-else-if="error && !payslips.length"
+          class="text-xs text-amber-500 text-center px-4 py-2"
+        >
           {{ error }}
         </p>
 
@@ -37,7 +57,10 @@
           subtext="Khi HR phát hành payslip, bạn sẽ thấy tại đây."
         />
 
-        <ul v-else class="space-y-2">
+        <ul
+          v-else
+          class="space-y-2"
+        >
           <li
             v-for="ps in payslips"
             :key="ps.name"
@@ -51,15 +74,22 @@
                   <span class="font-semibold text-app-text-primary text-sm">
                     Kỳ {{ monthLabel(ps) }}
                   </span>
-                  <StatusBadge v-if="ps.status" :status="payslipBadge(ps.status)" />
+                  <StatusBadge
+                    v-if="ps.status"
+                    :status="payslipBadge(ps.status)"
+                  />
                 </div>
                 <p class="mt-0.5 text-[11px] text-app-text-muted">
                   {{ formatDate(ps.start_date) }} – {{ formatDate(ps.end_date) }}
                 </p>
               </div>
               <div class="text-right">
-                <p class="text-[11px] text-app-text-muted">Thực lĩnh</p>
-                <p class="text-base font-bold text-emerald-400">{{ formatMoney(ps.net_pay) }}</p>
+                <p class="text-[11px] text-app-text-muted">
+                  Thực lĩnh
+                </p>
+                <p class="text-base font-bold text-emerald-400">
+                  {{ formatMoney(ps.net_pay) }}
+                </p>
               </div>
             </div>
 

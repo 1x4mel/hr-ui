@@ -15,27 +15,63 @@
             v-model="date"
             type="date"
             class="bg-app-surface border border-app-border rounded-lg px-2 py-1 text-sm text-app-text-primary focus:outline-none focus:border-indigo-500"
-          />
+          >
         </label>
-        <AppButton variant="ghost" size="sm" @click="refresh" :disabled="loading">
+        <AppButton
+          variant="ghost"
+          size="sm"
+          :disabled="loading"
+          @click="refresh"
+        >
           <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Làm mới' }}
         </AppButton>
       </div>
 
       <!-- Summary tiles -->
-      <div v-if="hasData" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
-        <StatTile icon="👥" label="Tổng" :value="summary.total" />
-        <StatTile icon="🟢" label="Đi làm" :value="summary.present" />
-        <StatTile icon="⏰" label="Muộn" :value="summary.late" />
-        <StatTile icon="🔴" label="Vắng" :value="summary.absent" />
-        <StatTile icon="🏖️" label="Nghỉ" :value="summary.onLeave" />
+      <div
+        v-if="hasData"
+        class="grid grid-cols-3 sm:grid-cols-5 gap-2"
+      >
+        <StatTile
+          icon="👥"
+          label="Tổng"
+          :value="summary.total"
+        />
+        <StatTile
+          icon="🟢"
+          label="Đi làm"
+          :value="summary.present"
+        />
+        <StatTile
+          icon="⏰"
+          label="Muộn"
+          :value="summary.late"
+        />
+        <StatTile
+          icon="🔴"
+          label="Vắng"
+          :value="summary.absent"
+        />
+        <StatTile
+          icon="🏖️"
+          label="Nghỉ"
+          :value="summary.onLeave"
+        />
       </div>
 
       <!-- Loading -->
-      <div v-if="loading" class="flex justify-center py-12"><LoadingSpinner /></div>
+      <div
+        v-if="loading"
+        class="flex justify-center py-12"
+      >
+        <LoadingSpinner />
+      </div>
 
       <!-- Backend not shipped -->
-      <p v-else-if="lastError && !hasData" class="text-xs text-amber-500 text-center px-4 py-3">
+      <p
+        v-else-if="lastError && !hasData"
+        class="text-xs text-amber-500 text-center px-4 py-3"
+      >
         {{ lastError }}
       </p>
 
@@ -48,7 +84,10 @@
       />
 
       <!-- Members -->
-      <ul v-else class="space-y-2">
+      <ul
+        v-else
+        class="space-y-2"
+      >
         <li
           v-for="m in sortedMembers"
           :key="m.name"
@@ -70,13 +109,25 @@
                 <span v-if="m.shift_type_name">{{ m.shift_type_name }} · </span>
                 <span v-if="m.checkin_time">vào {{ formatTime(m.checkin_time) }}</span>
                 <span v-if="m.checkout_time"> · ra {{ formatTime(m.checkout_time) }}</span>
-                <span v-if="lateMin(m)" class="text-amber-500"> · {{ lateMin(m) }}' muộn</span>
-                <span v-if="earlyMin(m)" class="text-amber-500"> · về sớm {{ earlyMin(m) }}'</span>
-                <span v-if="!m.checkin_time && !m.checkout_time" class="text-app-text-muted">Chưa có dữ liệu</span>
+                <span
+                  v-if="lateMin(m)"
+                  class="text-amber-500"
+                > · {{ lateMin(m) }}' muộn</span>
+                <span
+                  v-if="earlyMin(m)"
+                  class="text-amber-500"
+                > · về sớm {{ earlyMin(m) }}'</span>
+                <span
+                  v-if="!m.checkin_time && !m.checkout_time"
+                  class="text-app-text-muted"
+                >Chưa có dữ liệu</span>
               </p>
             </div>
 
-            <span class="shrink-0 text-lg" :title="statusLabel(m)">{{ statusIcon(m) }}</span>
+            <span
+              class="shrink-0 text-lg"
+              :title="statusLabel(m)"
+            >{{ statusIcon(m) }}</span>
           </div>
         </li>
       </ul>
@@ -103,7 +154,6 @@ import StatTile from '../components/StatTile.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import AppButton from '../components/AppButton.vue'
 import { useHrAuth } from '../composables/useHrAuth.js'
-import { useNotify } from '../composables/useNotify.js'
 import { fetchTeamDailyStatus } from '../api/index.js'
 import { formatTime } from '../utils/format.js'
 import {
@@ -115,7 +165,6 @@ import {
 
 const { user, employee } = useHrAuth()
 const { onTeam } = useHrRealtime()
-const notify = useNotify()
 
 const date = ref(todayStr())
 const loading = ref(false)

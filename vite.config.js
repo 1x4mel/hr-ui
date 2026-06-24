@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite'
+/// <reference types="vitest" />
+import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -7,9 +8,22 @@ import tailwindcss from '@tailwindcss/vite'
 // In production these are served by nginx on the same origin (proxied), so only dev needs these.
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    include: ['src/**/*.{test,spec}.js'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'html'],
+      include: ['src/utils/**', 'src/composables/**'],
+    },
+  },
   server: {
     port: 5174,
-    allowedHosts: ['erp.local'],
+    host: '0.0.0.0',
+    // Dev LAN access: allow any host header (e.g. 192.168.x.x). Production
+    // is behind nginx on a single origin and does not use this dev server.
+    allowedHosts: true,
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8000',

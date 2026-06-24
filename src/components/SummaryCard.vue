@@ -1,7 +1,14 @@
 <template>
   <div class="bg-app-surface border border-app-border rounded-2xl p-4 shadow-sm">
-    <p class="text-[9px] text-app-text-muted font-black uppercase tracking-widest mb-1">{{ label }}</p>
-    <p class="text-lg font-black font-mono tracking-tighter" :class="color">{{ formatMoney(value, currency) }}</p>
+    <p class="text-[9px] text-app-text-muted font-black uppercase tracking-widest mb-1">
+      {{ label }}
+    </p>
+    <p
+      class="text-lg font-black font-mono tracking-tighter"
+      :class="color"
+    >
+      {{ formatMoney(value, currency) }}
+    </p>
     <slot name="extra" />
   </div>
 </template>

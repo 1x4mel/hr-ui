@@ -363,3 +363,43 @@ Chronological log of completed work. Newest at bottom.
   notification channel is managed.
 - `npm run build` green. Affected view bundles grew ~0.1–0.3 kB. No
   `gege_custom` / `getOrderType` (real refs) / trader-role references introduced.
+
+## 2026-06-21 — Backend `gege_hr` Frappe app (Milestone-1 foundation)
+- The hr-ui frontend was feature-complete and degrading gracefully without a
+  backend; the next project step was the **backend**. Created the installable
+  Frappe app `gege_hr/` in the workspace root (`bench get-app` ready).
+- App scaffold: `setup.py`, `requirements.txt`, `hooks.py` (doc_events for
+  Shift Instance / Employee Checkin / Leave Application, daily + cron
+  scheduler, `boot_session` injecting portal timezone + feature flags),
+  `modules.txt` (module `gege_hr`), `patches.txt`.
+- Core DocTypes (JSON + Python, module `gege_hr`):
+  - `VN HR Portal Setting` (Single) — timezone + mobile/GPS/selfie/device
+    flags, default policy/work location, payroll cutoff.
+  - `VN Attendance Policy` (Master) — grace/thresholds, OT settings, night
+    band, missing-log actions, penalty-rule child; full server validations
+    (effective window, locked, penalty ordering, half<full day, version bump).
+  - `VN Attendance Penalty Rule` (child table).
+  - `VN Work Location` (Master) — geofence (lat/lng/radius) + Wi-Fi/IP.
+  - `VN Mobile Checkin Attempt` (Transaction, MC-YYMMDD-###### naming) —
+    audit + idempotency key (`client_request_id` unique).
+- API layer (`gege_hr/gege_hr/api/`):
+  - `auth.py` — `get_csrf_token` (guest), `login`, `logout`, `me` (user +
+    roles + coarse portal role + employee mapping + portal timezone +
+    home route), `get_boot_data` hook.
+  - `attendance.py` — `today_status` (authoritative 12-state button_state
+    mirroring hr-ui CHECKIN_STATES, shift/times/geo/lock context),
+    `mobile_checkin` (GPS + idempotency + Redis 1/3s rate limit +
+    server-side geofence, creates audit record + Employee Checkin, IN/OUT by
+    parity), `my_logs`, `my_monthly_summary` (M1 Attendance-count fallbacks,
+    OT pending M2), `team_daily_status`, hook stubs.
+  - `shift.py` — `my_schedule` (from Shift Assignment), `shift_type_options`,
+    `team_schedule`, hook stubs.
+  - `leave.py` — `leave_type_options`, `my_leave_balance`, `my_applications`,
+    hook stubs.
+- Utils: `tz.py` (Asia/Ho_Chi_Minh default, `to_portal`, `combine_work_date`,
+  `is_overnight`, `planned_window`, `split_by_night`, `utc_iso`),
+  `employee.py` (User↔Employee, portal role), `ratelimit.py` (Redis INCR),
+  `naming.py` (PREFIX-YYMMDD-XXXXXX).
+- Verified: `python3 -m py_compile` clean across all modules; all DocType
+  JSON valid; `hr-ui` `npm run build` still green (4.34s, 224 kB main bundle).
+- No `gege_custom` / `getOrderType` / trader-role references introduced.

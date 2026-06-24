@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { usePageSize } from '../components/PaginatedListLayout.vue'
+import { usePageSize } from './usePageSize.js'
 import { usePagination } from './usePagination.js'
 import { useScrollMemory } from './useScrollMemory.js'
 

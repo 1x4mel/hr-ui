@@ -1,9 +1,16 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="⏰" title="Tăng ca" subtitle="Yêu cầu tăng ca của bạn" />
+    <PageHeader
+      icon="⏰"
+      title="Tăng ca"
+      subtitle="Yêu cầu tăng ca của bạn"
+    />
 
     <!-- Account not linked to an employee (plan §16 edge case) -->
-    <div v-if="!employee" class="mt-4">
+    <div
+      v-if="!employee"
+      class="mt-4"
+    >
       <EmptyState
         icon="👤"
         text="Tài khoản chưa liên kết nhân viên"
@@ -20,26 +27,52 @@
             <span class="font-semibold text-app-text-primary">{{ requests.length }} đơn</span>
           </div>
           <div class="flex gap-2">
-            <AppButton variant="ghost" size="sm" @click="refresh" :disabled="loading">
+            <AppButton
+              variant="ghost"
+              size="sm"
+              :disabled="loading"
+              @click="refresh"
+            >
               <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Làm mới' }}
             </AppButton>
-            <AppButton variant="primary" size="sm" @click="newRequest">
+            <AppButton
+              variant="primary"
+              size="sm"
+              @click="newRequest"
+            >
               <span class="mr-1">＋</span>Xin tăng ca
             </AppButton>
           </div>
         </div>
 
         <!-- Summary tiles -->
-        <div v-if="requests.length" class="grid grid-cols-3 gap-2">
-          <StatTile icon="⏰" label="Giờ xin" :value="`${formatQty(summary.requested)}h`" />
-          <StatTile icon="✅" label="Giờ duyệt" :value="`${formatQty(summary.approved)}h`" />
-          <StatTile icon="⏳" label="Chờ duyệt" :value="formatQty(summary.pending)" />
+        <div
+          v-if="requests.length"
+          class="grid grid-cols-3 gap-2"
+        >
+          <StatTile
+            icon="⏰"
+            label="Giờ xin"
+            :value="`${formatQty(summary.requested)}h`"
+          />
+          <StatTile
+            icon="✅"
+            label="Giờ duyệt"
+            :value="`${formatQty(summary.approved)}h`"
+          />
+          <StatTile
+            icon="⏳"
+            label="Chờ duyệt"
+            :value="formatQty(summary.pending)"
+          />
         </div>
 
         <!-- Requests list -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-sm font-semibold text-app-text-primary">Đơn tăng ca</h2>
+            <h2 class="text-sm font-semibold text-app-text-primary">
+              Đơn tăng ca
+            </h2>
             <div class="w-full max-w-[260px]">
               <DateRangeFilter
                 :date-from="filterFrom"
@@ -50,9 +83,17 @@
             </div>
           </div>
 
-          <div v-if="loading" class="flex justify-center py-10"><LoadingSpinner /></div>
+          <div
+            v-if="loading"
+            class="flex justify-center py-10"
+          >
+            <LoadingSpinner />
+          </div>
 
-          <p v-else-if="lastError && !requests.length" class="text-xs text-amber-500 text-center px-4 py-2">
+          <p
+            v-else-if="lastError && !requests.length"
+            class="text-xs text-amber-500 text-center px-4 py-2"
+          >
             {{ lastError }}
           </p>
 
@@ -63,7 +104,10 @@
             subtext="Nhấn “Xin tăng ca” để tạo yêu cầu tăng ca mới."
           />
 
-          <ul v-else class="space-y-2">
+          <ul
+            v-else
+            class="space-y-2"
+          >
             <li
               v-for="req in requests"
               :key="req.name"
@@ -79,31 +123,50 @@
                     <span class="font-semibold text-app-text-primary text-sm truncate">
                       {{ otTypeLabel(req.overtime_type) }}
                     </span>
-                    <StatusBadge v-if="statusOf(req)" :status="statusOf(req)" />
+                    <StatusBadge
+                      v-if="statusOf(req)"
+                      :status="statusOf(req)"
+                    />
                   </div>
 
                   <p class="mt-1 text-xs text-app-text-secondary">
                     {{ req.work_date || '—' }}
-                    <span v-if="timeRangeLabel(req)" class="text-app-text-muted">
+                    <span
+                      v-if="timeRangeLabel(req)"
+                      class="text-app-text-muted"
+                    >
                       · {{ timeRangeLabel(req) }}
                     </span>
                   </p>
 
                   <p class="mt-1 text-xs text-app-text-muted">
                     Xin: <span class="font-semibold text-app-text-secondary">{{ formatQty(req.requested_hours) }}h</span>
-                    <span v-if="(req.approved_hours ?? 0) > 0" class="ml-2">
+                    <span
+                      v-if="(req.approved_hours ?? 0) > 0"
+                      class="ml-2"
+                    >
                       · Duyệt: <span class="font-semibold text-emerald-500">{{ formatQty(req.approved_hours) }}h</span>
                     </span>
                   </p>
 
-                  <p v-if="req.reason" class="mt-1 text-[11px] text-app-text-muted line-clamp-2">
+                  <p
+                    v-if="req.reason"
+                    class="mt-1 text-[11px] text-app-text-muted line-clamp-2"
+                  >
                     {{ req.reason }}
                   </p>
                 </div>
 
                 <!-- Actions -->
-                <div v-if="otIsCancellable(req)" class="shrink-0">
-                  <AppButton variant="ghost" size="sm" @click="onCancel(req)">
+                <div
+                  v-if="otIsCancellable(req)"
+                  class="shrink-0"
+                >
+                  <AppButton
+                    variant="ghost"
+                    size="sm"
+                    @click="onCancel(req)"
+                  >
                     Hủy đơn
                   </AppButton>
                 </div>

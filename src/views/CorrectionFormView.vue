@@ -1,8 +1,15 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="🛠️" title="Yêu cầu điều chỉnh" subtitle="Tạo yêu cầu điều chỉnh chấm công" />
+    <PageHeader
+      icon="🛠️"
+      title="Yêu cầu điều chỉnh"
+      subtitle="Tạo yêu cầu điều chỉnh chấm công"
+    />
 
-    <div v-if="!employee" class="mt-4">
+    <div
+      v-if="!employee"
+      class="mt-4"
+    >
       <EmptyState
         icon="👤"
         text="Tài khoản chưa liên kết nhân viên"
@@ -10,7 +17,10 @@
       />
     </div>
 
-    <div v-else class="mt-4 flex-1 max-w-xl mx-auto w-full space-y-4">
+    <div
+      v-else
+      class="mt-4 flex-1 max-w-xl mx-auto w-full space-y-4"
+    >
       <div class="bg-app-surface border border-app-border rounded-2xl p-4 space-y-4">
         <!-- Work date -->
         <div>
@@ -19,7 +29,7 @@
             v-model="form.work_date"
             type="date"
             class="input-field w-full px-3 py-2 text-sm rounded-xl"
-          />
+          >
         </div>
 
         <!-- Correction type -->
@@ -33,7 +43,10 @@
         </div>
 
         <!-- Current times (prefilled from the Work-Session row, read-only) -->
-        <div v-if="currentTimesLabel" class="flex items-center justify-between bg-app-bg border border-app-border rounded-xl px-3 py-2">
+        <div
+          v-if="currentTimesLabel"
+          class="flex items-center justify-between bg-app-bg border border-app-border rounded-xl px-3 py-2"
+        >
           <span class="text-xs text-app-text-muted">Giờ ghi nhận hiện tại</span>
           <span class="text-sm font-semibold text-app-text-secondary font-mono">{{ currentTimesLabel }}</span>
         </div>
@@ -46,7 +59,7 @@
               v-model="form.requested_checkin_time"
               type="datetime-local"
               class="input-field w-full px-3 py-2 text-sm rounded-xl"
-            />
+            >
           </div>
           <div>
             <label class="block text-xs font-semibold text-app-text-secondary mb-1.5">Giờ ra đề xuất</label>
@@ -54,7 +67,7 @@
               v-model="form.requested_checkout_time"
               type="datetime-local"
               class="input-field w-full px-3 py-2 text-sm rounded-xl"
-            />
+            >
           </div>
         </div>
 
@@ -69,17 +82,31 @@
             rows="3"
             placeholder="Mô tả lý do cần điều chỉnh…"
             class="input-field w-full px-3 py-2 text-sm rounded-xl resize-none"
-          ></textarea>
+          />
         </div>
       </div>
 
       <!-- Validation hint -->
-      <p v-if="validationHint" class="text-[11px] text-amber-500 px-1">{{ validationHint }}</p>
+      <p
+        v-if="validationHint"
+        class="text-[11px] text-amber-500 px-1"
+      >
+        {{ validationHint }}
+      </p>
 
       <!-- Actions -->
       <div class="flex items-center justify-between gap-2 pb-4">
-        <AppButton variant="ghost" @click="goBack">← Quay lại</AppButton>
-        <AppButton variant="primary" :disabled="!canSubmit || submitting" @click="onSubmit">
+        <AppButton
+          variant="ghost"
+          @click="goBack"
+        >
+          ← Quay lại
+        </AppButton>
+        <AppButton
+          variant="primary"
+          :disabled="!canSubmit || submitting"
+          @click="onSubmit"
+        >
           {{ submitting ? 'Đang gửi…' : 'Gửi yêu cầu' }}
         </AppButton>
       </div>

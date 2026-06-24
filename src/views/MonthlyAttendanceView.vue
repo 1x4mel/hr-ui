@@ -1,9 +1,16 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="📅" title="Chấm công tháng" subtitle="Lịch sử chấm công & công của bạn" />
+    <PageHeader
+      icon="📅"
+      title="Chấm công tháng"
+      subtitle="Lịch sử chấm công & công của bạn"
+    />
 
     <!-- Account not linked to an employee (plan §16 edge case) -->
-    <div v-if="!employee" class="mt-4">
+    <div
+      v-if="!employee"
+      class="mt-4"
+    >
       <EmptyState
         icon="👤"
         text="Tài khoản chưa liên kết nhân viên"
@@ -15,44 +22,101 @@
       <div class="mt-4 flex-1 max-w-3xl mx-auto w-full space-y-4">
         <!-- Month navigator -->
         <div class="flex items-center gap-2">
-          <AppButton variant="secondary" size="sm" @click="prevMonth" aria-label="Tháng trước">
+          <AppButton
+            variant="secondary"
+            size="sm"
+            aria-label="Tháng trước"
+            @click="prevMonth"
+          >
             <span class="text-lg leading-none">‹</span>
           </AppButton>
           <div class="flex-1 text-center font-semibold text-app-text-primary">
             Tháng {{ monthLabel }}
           </div>
-          <AppButton variant="secondary" size="sm" @click="nextMonth" aria-label="Tháng sau" :disabled="isCurrentMonth">
+          <AppButton
+            variant="secondary"
+            size="sm"
+            aria-label="Tháng sau"
+            :disabled="isCurrentMonth"
+            @click="nextMonth"
+          >
             <span class="text-lg leading-none">›</span>
           </AppButton>
-          <AppButton variant="ghost" size="sm" @click="goCurrentMonth" :disabled="isCurrentMonth">
+          <AppButton
+            variant="ghost"
+            size="sm"
+            :disabled="isCurrentMonth"
+            @click="goCurrentMonth"
+          >
             Tháng này
           </AppButton>
         </div>
 
         <!-- Summary stat tiles -->
-        <div v-if="summary" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-          <StatTile icon="✅" label="Ngày làm" :value="summary.worked_days ?? 0" />
-          <StatTile icon="💰" label="Công" :value="formatQty(summary.payable_days)" />
-          <StatTile icon="⏰" label="Muộn" :value="summary.late_count ?? 0" />
-          <StatTile icon="❌" label="Vắng" :value="summary.absent_count ?? 0" />
-          <StatTile icon="🏖️" label="Phép" :value="formatQty(summary.leave_days)" />
-          <StatTile icon="🔧" label="OT" :value="otLabel" />
+        <div
+          v-if="summary"
+          class="grid grid-cols-3 sm:grid-cols-6 gap-2"
+        >
+          <StatTile
+            icon="✅"
+            label="Ngày làm"
+            :value="summary.worked_days ?? 0"
+          />
+          <StatTile
+            icon="💰"
+            label="Công"
+            :value="formatQty(summary.payable_days)"
+          />
+          <StatTile
+            icon="⏰"
+            label="Muộn"
+            :value="summary.late_count ?? 0"
+          />
+          <StatTile
+            icon="❌"
+            label="Vắng"
+            :value="summary.absent_count ?? 0"
+          />
+          <StatTile
+            icon="🏖️"
+            label="Phép"
+            :value="formatQty(summary.leave_days)"
+          />
+          <StatTile
+            icon="🔧"
+            label="OT"
+            :value="otLabel"
+          />
         </div>
 
         <!-- Export -->
-        <div v-if="logs.length" class="flex justify-end">
-          <AppButton variant="ghost" size="sm" :disabled="exporting" @click="onExport">
+        <div
+          v-if="logs.length"
+          class="flex justify-end"
+        >
+          <AppButton
+            variant="ghost"
+            size="sm"
+            :disabled="exporting"
+            @click="onExport"
+          >
             <span class="mr-1">📥</span>{{ exporting ? 'Đang xuất…' : 'Xuất Excel' }}
           </AppButton>
         </div>
 
         <!-- Loading -->
-        <div v-if="loading" class="flex justify-center py-10">
+        <div
+          v-if="loading"
+          class="flex justify-center py-10"
+        >
           <LoadingSpinner />
         </div>
 
         <!-- Backend not shipped yet -->
-        <div v-else-if="lastError && !logs.length" class="text-xs text-amber-500 text-center px-4 py-2">
+        <div
+          v-else-if="lastError && !logs.length"
+          class="text-xs text-amber-500 text-center px-4 py-2"
+        >
           {{ lastError }}
         </div>
 
@@ -65,7 +129,10 @@
         />
 
         <!-- Daily log rows -->
-        <ul v-else class="space-y-2">
+        <ul
+          v-else
+          class="space-y-2"
+        >
           <li
             v-for="row in logs"
             :key="row.name || row.work_date"
@@ -83,7 +150,10 @@
                   <span class="font-semibold text-app-text-primary text-sm truncate">
                     {{ row.shift_type || 'Không ca' }}
                   </span>
-                  <StatusBadge v-if="rowStatus(row)" :status="rowStatus(row)" />
+                  <StatusBadge
+                    v-if="rowStatus(row)"
+                    :status="rowStatus(row)"
+                  />
                 </div>
 
                 <!-- Times -->
@@ -100,17 +170,32 @@
 
                 <!-- Metrics -->
                 <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px]">
-                  <span v-if="(row.late_minutes ?? 0) > 0" class="text-amber-500">
+                  <span
+                    v-if="(row.late_minutes ?? 0) > 0"
+                    class="text-amber-500"
+                  >
                     Muộn {{ row.late_minutes }}'
                   </span>
-                  <span v-if="(row.early_leave_minutes ?? 0) > 0" class="text-amber-500">
+                  <span
+                    v-if="(row.early_leave_minutes ?? 0) > 0"
+                    class="text-amber-500"
+                  >
                     Về sớm {{ row.early_leave_minutes }}'
                   </span>
-                  <span v-if="(otHours(row)) > 0" class="text-sky-500">
+                  <span
+                    v-if="(otHours(row)) > 0"
+                    class="text-sky-500"
+                  >
                     OT {{ otHours(row) }}h
                   </span>
-                  <span v-if="row.has_leave" class="text-violet-400">Có phép</span>
-                  <span v-if="row.need_review" class="text-amber-500">Cần xem xét</span>
+                  <span
+                    v-if="row.has_leave"
+                    class="text-violet-400"
+                  >Có phép</span>
+                  <span
+                    v-if="row.need_review"
+                    class="text-amber-500"
+                  >Cần xem xét</span>
                 </div>
 
                 <!-- Correction request entry (plan: tap a Work-Session row → "Yêu cầu điều chỉnh") -->
@@ -127,8 +212,12 @@
 
               <!-- Payable day -->
               <div class="text-right shrink-0">
-                <p class="text-lg font-bold text-app-text-primary leading-none">{{ formatQty(row.payable_day) }}</p>
-                <p class="text-[10px] text-app-text-muted uppercase">công</p>
+                <p class="text-lg font-bold text-app-text-primary leading-none">
+                  {{ formatQty(row.payable_day) }}
+                </p>
+                <p class="text-[10px] text-app-text-muted uppercase">
+                  công
+                </p>
               </div>
             </div>
           </li>

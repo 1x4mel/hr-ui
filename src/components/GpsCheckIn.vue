@@ -1,5 +1,8 @@
 <template>
-  <div v-if="requireGeolocation" class="flex items-center gap-2 text-sm">
+  <div
+    v-if="requireGeolocation"
+    class="flex items-center gap-2 text-sm"
+  >
     <span :class="['inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium', badgeClass]">
       <span class="text-base leading-none">{{ icon }}</span>
       {{ text }}

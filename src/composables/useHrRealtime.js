@@ -44,7 +44,7 @@ export function useHrRealtime() {
 
   function _cleanup() {
     for (const { channel, handler } of _bound) {
-      try { realtime.off(channel, handler) } catch (_) { /* socket may be gone */ }
+      try { realtime.off(channel, handler) } catch { /* socket may be gone */ }
     }
     _bound = []
   }

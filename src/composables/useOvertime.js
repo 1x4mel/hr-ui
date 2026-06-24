@@ -15,6 +15,7 @@ import { ref, readonly } from 'vue'
 import {
   fetchMyOvertimeRequests,
   submitOvertimeRequest,
+  cancelOvertimeRequest,
 } from '../api/index.js'
 
 // ---- singleton state -------------------------------------------------------
@@ -22,6 +23,7 @@ const requests = ref([])          // list of VN Overtime Request rows
 
 const loading = ref(false)
 const submitting = ref(false)
+const cancellingId = ref('')
 
 const lastError = ref('')
 
@@ -61,14 +63,33 @@ export function useOvertime() {
     }
   }
 
+  /**
+   * Cancel a Draft/Pending OT request server-side. Returns { name, status }.
+   * Approved/Confirmed requests are rejected by the backend.
+   */
+  async function cancel(name) {
+    if (!name) return
+    cancellingId.value = name
+    try {
+      const res = await cancelOvertimeRequest(name)
+      // Drop the cancelled row from the in-memory list optimistically.
+      requests.value = requests.value.filter((r) => r.name !== name)
+      return res
+    } finally {
+      cancellingId.value = ''
+    }
+  }
+
   return {
     // state
     requests,
     loading: readonly(loading),
     submitting: readonly(submitting),
+    cancellingId: readonly(cancellingId),
     lastError,
     // actions
     loadRequests,
     submit,
+    cancel,
   }
 }

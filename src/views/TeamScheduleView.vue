@@ -1,6 +1,10 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="🗓️" title="Lịch team" subtitle="Ca làm việc của team theo ngày" />
+    <PageHeader
+      icon="🗓️"
+      title="Lịch team"
+      subtitle="Ca làm việc của team theo ngày"
+    />
 
     <div class="mt-4 flex-1 max-w-3xl mx-auto w-full space-y-4">
       <!-- Range + refresh -->
@@ -8,48 +12,97 @@
         <div class="flex items-center gap-2 text-sm text-app-text-secondary">
           <label class="flex items-center gap-1">
             <span class="text-app-text-muted">Từ</span>
-            <input v-model="fromDate" type="date"
-              class="bg-app-surface border border-app-border rounded-lg px-2 py-1 text-sm text-app-text-primary focus:outline-none focus:border-indigo-500" />
+            <input
+              v-model="fromDate"
+              type="date"
+              class="bg-app-surface border border-app-border rounded-lg px-2 py-1 text-sm text-app-text-primary focus:outline-none focus:border-indigo-500"
+            >
           </label>
           <label class="flex items-center gap-1">
             <span class="text-app-text-muted">đến</span>
-            <input v-model="toDate" type="date"
-              class="bg-app-surface border border-app-border rounded-lg px-2 py-1 text-sm text-app-text-primary focus:outline-none focus:border-indigo-500" />
+            <input
+              v-model="toDate"
+              type="date"
+              class="bg-app-surface border border-app-border rounded-lg px-2 py-1 text-sm text-app-text-primary focus:outline-none focus:border-indigo-500"
+            >
           </label>
         </div>
         <div class="flex gap-2">
-          <AppButton variant="ghost" size="sm" @click="load" :disabled="loading">
+          <AppButton
+            variant="ghost"
+            size="sm"
+            :disabled="loading"
+            @click="load"
+          >
             <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Làm mới' }}
           </AppButton>
-          <AppButton v-if="!isDefaultRange" variant="ghost" size="sm" @click="resetRange">
+          <AppButton
+            v-if="!isDefaultRange"
+            variant="ghost"
+            size="sm"
+            @click="resetRange"
+          >
             <span class="mr-1">✕</span>7 ngày
           </AppButton>
         </div>
       </div>
 
       <!-- Summary -->
-      <div v-if="members.length" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <StatTile icon="👥" label="Nhân viên" :value="formatQty(members.length)" />
-        <StatTile icon="🗓️" label="Tổng ca" :value="formatQty(totalShifts)" />
-        <StatTile icon="🌙" label="Ca đêm" :value="formatQty(overnightCount)" />
+      <div
+        v-if="members.length"
+        class="grid grid-cols-2 sm:grid-cols-3 gap-2"
+      >
+        <StatTile
+          icon="👥"
+          label="Nhân viên"
+          :value="formatQty(members.length)"
+        />
+        <StatTile
+          icon="🗓️"
+          label="Tổng ca"
+          :value="formatQty(totalShifts)"
+        />
+        <StatTile
+          icon="🌙"
+          label="Ca đêm"
+          :value="formatQty(overnightCount)"
+        />
       </div>
 
       <!-- Loading -->
-      <div v-if="loading" class="flex justify-center py-12"><LoadingSpinner /></div>
+      <div
+        v-if="loading"
+        class="flex justify-center py-12"
+      >
+        <LoadingSpinner />
+      </div>
 
       <!-- Backend not shipped -->
-      <p v-else-if="lastError && !members.length" class="text-xs text-amber-500 text-center px-4 py-3">
+      <p
+        v-else-if="lastError && !members.length"
+        class="text-xs text-amber-500 text-center px-4 py-3"
+      >
         {{ lastError }}
       </p>
 
       <!-- No members -->
-      <EmptyState v-else-if="!members.length" icon="👥" text="Chưa có lịch team"
-        subtext="Team của bạn chưa có thành viên hoặc chưa có ca làm việc trong khoảng thời gian này." />
+      <EmptyState
+        v-else-if="!members.length"
+        icon="👥"
+        text="Chưa có lịch team"
+        subtext="Team của bạn chưa có thành viên hoặc chưa có ca làm việc trong khoảng thời gian này."
+      />
 
       <!-- Members -->
-      <ul v-else class="space-y-3">
-        <li v-for="m in members" :key="m.name"
-          class="bg-app-surface border border-app-border rounded-2xl p-4">
+      <ul
+        v-else
+        class="space-y-3"
+      >
+        <li
+          v-for="m in members"
+          :key="m.name"
+          class="bg-app-surface border border-app-border rounded-2xl p-4"
+        >
           <div class="flex items-center gap-3 mb-3">
             <div class="w-8 h-8 shrink-0 rounded-full bg-indigo-600/15 text-indigo-600 grid place-items-center text-xs font-bold">
               {{ initialsOf(m) }}
@@ -58,19 +111,31 @@
               <p class="font-semibold text-app-text-primary text-sm truncate">
                 {{ m.employee_name || m.employee || '—' }}
               </p>
-              <p class="text-xs text-app-text-muted">{{ m.designation || '' }}</p>
+              <p class="text-xs text-app-text-muted">
+                {{ m.designation || '' }}
+              </p>
             </div>
             <span class="text-xs font-bold text-app-text-muted">
               {{ (m.shifts || []).length }} ca
             </span>
           </div>
 
-          <ul v-if="(m.shifts || []).length" class="space-y-1.5">
-            <li v-for="s in m.shifts" :key="s.work_date + (s.shift_type_name || '')"
-              class="flex items-center gap-3 rounded-lg bg-app-bg px-3 py-2">
+          <ul
+            v-if="(m.shifts || []).length"
+            class="space-y-1.5"
+          >
+            <li
+              v-for="s in m.shifts"
+              :key="s.work_date + (s.shift_type_name || '')"
+              class="flex items-center gap-3 rounded-lg bg-app-bg px-3 py-2"
+            >
               <div class="shrink-0 w-16 text-center">
-                <p class="text-[11px] font-bold text-app-text-muted">{{ weekdayLabel(s.work_date) }}</p>
-                <p class="text-sm font-black text-app-text-primary">{{ dayOfMonth(s.work_date) }}</p>
+                <p class="text-[11px] font-bold text-app-text-muted">
+                  {{ weekdayLabel(s.work_date) }}
+                </p>
+                <p class="text-sm font-black text-app-text-primary">
+                  {{ dayOfMonth(s.work_date) }}
+                </p>
               </div>
               <div class="min-w-0 flex-1">
                 <p class="text-sm font-semibold text-app-text-primary truncate">
@@ -78,14 +143,25 @@
                 </p>
                 <p class="text-xs text-app-text-secondary">
                   {{ formatTime(s.planned_start) }}–{{ formatTime(s.planned_end) }}
-                  <span v-if="isOvernightShift(s)" class="text-violet-500">· qua đêm</span>
-                  <span v-if="s.work_location" class="text-app-text-muted">· {{ s.work_location }}</span>
+                  <span
+                    v-if="isOvernightShift(s)"
+                    class="text-violet-500"
+                  >· qua đêm</span>
+                  <span
+                    v-if="s.work_location"
+                    class="text-app-text-muted"
+                  >· {{ s.work_location }}</span>
                 </p>
               </div>
               <StatusBadge :status="shiftBadgeStatus(s)" />
             </li>
           </ul>
-          <p v-else class="text-xs text-app-text-muted py-2 text-center">Không có ca trong khoảng này.</p>
+          <p
+            v-else
+            class="text-xs text-app-text-muted py-2 text-center"
+          >
+            Không có ca trong khoảng này.
+          </p>
         </li>
       </ul>
     </div>

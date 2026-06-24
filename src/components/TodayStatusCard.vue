@@ -1,10 +1,17 @@
 <template>
   <div class="bg-app-surface border border-app-border rounded-2xl p-4">
-    <div v-if="!shift" class="flex items-center gap-3 text-app-text-muted">
+    <div
+      v-if="!shift"
+      class="flex items-center gap-3 text-app-text-muted"
+    >
       <span class="text-2xl">🛌</span>
       <div>
-        <p class="font-semibold text-app-text-primary">Không có ca hôm nay</p>
-        <p class="text-xs">Bạn chưa được xếp ca làm việc ngày {{ workDateLabel }}</p>
+        <p class="font-semibold text-app-text-primary">
+          Không có ca hôm nay
+        </p>
+        <p class="text-xs">
+          Bạn chưa được xếp ca làm việc ngày {{ workDateLabel }}
+        </p>
       </div>
     </div>
 
@@ -23,16 +30,27 @@
 
       <div class="mt-3 grid grid-cols-2 gap-3 text-sm">
         <div class="bg-app-bg rounded-xl px-3 py-2">
-          <p class="text-[10px] uppercase tracking-wide text-app-text-muted">Ca dự kiến</p>
-          <p class="font-semibold text-app-text-primary">{{ shiftRange }}</p>
+          <p class="text-[10px] uppercase tracking-wide text-app-text-muted">
+            Ca dự kiến
+          </p>
+          <p class="font-semibold text-app-text-primary">
+            {{ shiftRange }}
+          </p>
         </div>
         <div class="bg-app-bg rounded-xl px-3 py-2">
-          <p class="text-[10px] uppercase tracking-wide text-app-text-muted">Đã làm</p>
-          <p class="font-semibold text-app-text-primary">{{ workedLabel }}</p>
+          <p class="text-[10px] uppercase tracking-wide text-app-text-muted">
+            Đã làm
+          </p>
+          <p class="font-semibold text-app-text-primary">
+            {{ workedLabel }}
+          </p>
         </div>
       </div>
 
-      <div v-if="times && (times.actual_checkin || times.actual_checkout)" class="mt-3 flex items-center gap-4 text-xs text-app-text-secondary">
+      <div
+        v-if="times && (times.actual_checkin || times.actual_checkout)"
+        class="mt-3 flex items-center gap-4 text-xs text-app-text-secondary"
+      >
         <span v-if="times.actual_checkin">⬇️ Vào <b class="text-app-text-primary">{{ fmtTime(times.actual_checkin) }}</b></span>
         <span v-if="times.actual_checkout">⬆️ Ra <b class="text-app-text-primary">{{ fmtTime(times.actual_checkout) }}</b></span>
       </div>

@@ -13,7 +13,7 @@ import { useRoute } from 'vue-router'
  * @param {Object} [options.queryMap] - Map of refName -> storage key (kept for API compat)
  * @param {Object} [options.defaults] - Map of refName -> default value (omitted from storage when equal)
  */
-export function useFilterSync({ storageKey = 'hr_filters', routeNames, params, queryMap = {}, defaults = {} }) {
+export function useFilterSync({ storageKey = 'hr_filters', routeNames, params, defaults = {} }) {
   const route = useRoute()
 
   const paramEntries = Object.entries(params)

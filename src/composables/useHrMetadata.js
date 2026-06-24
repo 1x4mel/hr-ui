@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { getList, frappeCall } from '../api/index.js'
+import { frappeCall } from '../api/index.js'
 
 /**
  * HR metadata cache (plan v5 §8.4). Singleton.

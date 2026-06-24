@@ -10,6 +10,8 @@ const M = [HR_ROLES.LINE_MANAGER]
 const H = [HR_ROLES.HR_USER, HR_ROLES.HR_MANAGER]
 const HM = [HR_ROLES.HR_MANAGER]
 const P = [HR_ROLES.PAYROLL_USER, HR_ROLES.PAYROLL_MANAGER]
+// Employee + HR (leave handover is a collaboration across both groups).
+const EH = [...E, ...H]
 
 const routes = [
   { path: '/login', component: () => import('../views/LoginView.vue'), name: 'LoginView' },
@@ -34,6 +36,7 @@ const routes = [
       { path: 'advance', component: () => import('../views/AdvanceView.vue'), name: 'AdvanceView', meta: { roles: E } },
       { path: 'payslips', component: () => import('../views/PayslipsView.vue'), name: 'PayslipsView', meta: { roles: E } },
       { path: 'payslips/:name', component: () => import('../views/PayslipDetailView.vue'), name: 'PayslipDetailView', meta: { roles: E } },
+      { path: 'handover', component: () => import('../views/HandoverView.vue'), name: 'HandoverView', meta: { roles: EH } },
       { path: 'profile', component: () => import('../views/ProfileView.vue'), name: 'ProfileView', meta: { roles: E } },
 
       // ── Manager ──
@@ -46,12 +49,19 @@ const routes = [
       { path: 'hr/employees', component: () => import('../views/HrEmployeesView.vue'), name: 'HrEmployeesView', meta: { roles: H } },
       { path: 'hr/users', component: () => import('../views/HrUsersView.vue'), name: 'HrUsersView', meta: { roles: H } },
       { path: 'hr/shifts', component: () => import('../views/HrShiftsView.vue'), name: 'HrShiftsView', meta: { roles: H } },
+      { path: 'hr/shift-assignment', component: () => import('../views/HrShiftAssignmentView.vue'), name: 'HrShiftAssignmentView', meta: { roles: H } },
+      { path: 'hr/onboarding', component: () => import('../views/OnboardingWizardView.vue'), name: 'OnboardingWizardView', meta: { roles: HM } },
       { path: 'hr/attendance', component: () => import('../views/HrAttendanceAdminView.vue'), name: 'HrAttendanceAdminView', meta: { roles: H } },
       { path: 'hr/devices', component: () => import('../views/HrDevicesView.vue'), name: 'HrDevicesView', meta: { roles: H } },
       { path: 'hr/exceptions', component: () => import('../views/HrExceptionsView.vue'), name: 'HrExceptionsView', meta: { roles: H } },
+      { path: 'hr/audit', component: () => import('../views/HrAuditView.vue'), name: 'HrAuditView', meta: { roles: H } },
+      { path: 'hr/blackout', component: () => import('../views/HrBlackoutView.vue'), name: 'HrBlackoutView', meta: { roles: H } },
+      { path: 'hr/leave-calendar', component: () => import('../views/LeaveCalendarView.vue'), name: 'LeaveCalendarView', meta: { roles: H } },
       { path: 'hr/lock', component: () => import('../views/HrLockView.vue'), name: 'HrLockView', meta: { roles: HM } },
       { path: 'hr/reports', component: () => import('../views/HrReportsView.vue'), name: 'HrReportsView', meta: { roles: H } },
       { path: 'hr/settings', component: () => import('../views/HrSettingsView.vue'), name: 'HrSettingsView', meta: { roles: HM } },
+      { path: 'hr/salary-structure', component: () => import('../views/HrSalaryStructureView.vue'), name: 'HrSalaryStructureView', meta: { roles: HM } },
+      { path: 'hr/leave-policy', component: () => import('../views/HrLeavePolicyView.vue'), name: 'HrLeavePolicyView', meta: { roles: HM } },
 
       // ── Payroll ──
       { path: 'payroll/periods', component: () => import('../views/PayrollPeriodsView.vue'), name: 'PayrollPeriodsView', meta: { roles: P } },

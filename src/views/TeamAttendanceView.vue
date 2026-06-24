@@ -1,53 +1,128 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="📋" title="Chấm công team" subtitle="Tổng hợp công của team theo tháng" />
+    <PageHeader
+      icon="📋"
+      title="Chấm công team"
+      subtitle="Tổng hợp công của team theo tháng"
+    />
 
     <div class="mt-4 flex-1 max-w-4xl mx-auto w-full space-y-4">
       <!-- Month navigator + refresh -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <AppButton variant="ghost" size="sm" @click="prevMonth" :disabled="loading">‹</AppButton>
+          <AppButton
+            variant="ghost"
+            size="sm"
+            :disabled="loading"
+            @click="prevMonth"
+          >
+            ‹
+          </AppButton>
           <span class="text-sm font-bold text-app-text-primary tabular-nums w-28 text-center">
             {{ monthLabel }}
           </span>
-          <AppButton variant="ghost" size="sm" @click="nextMonth" :disabled="loading">›</AppButton>
-          <AppButton v-if="!isCurrentMonth" variant="ghost" size="sm" @click="goCurrent">Tháng này</AppButton>
+          <AppButton
+            variant="ghost"
+            size="sm"
+            :disabled="loading"
+            @click="nextMonth"
+          >
+            ›
+          </AppButton>
+          <AppButton
+            v-if="!isCurrentMonth"
+            variant="ghost"
+            size="sm"
+            @click="goCurrent"
+          >
+            Tháng này
+          </AppButton>
         </div>
-        <AppButton variant="ghost" size="sm" @click="load" :disabled="loading">
+        <AppButton
+          variant="ghost"
+          size="sm"
+          :disabled="loading"
+          @click="load"
+        >
           <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Làm mới' }}
         </AppButton>
       </div>
 
       <!-- Legend -->
-      <div v-if="members.length" class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-app-text-secondary">
-        <span v-for="leg in legend" :key="leg.token" class="flex items-center gap-1">
+      <div
+        v-if="members.length"
+        class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-app-text-secondary"
+      >
+        <span
+          v-for="leg in legend"
+          :key="leg.token"
+          class="flex items-center gap-1"
+        >
           <span>{{ leg.icon }}</span>{{ leg.label }}
         </span>
       </div>
 
       <!-- Summary -->
-      <div v-if="members.length" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
-        <StatTile icon="👥" label="Nhân viên" :value="formatQty(members.length)" />
-        <StatTile icon="🟢" label="Đi làm" :value="formatQty(summary.present)" />
-        <StatTile icon="⏰" label="Muộn" :value="formatQty(summary.late)" />
-        <StatTile icon="🔴" label="Vắng" :value="formatQty(summary.absent)" />
-        <StatTile icon="🏖️" label="Nghỉ" :value="formatQty(summary.onLeave)" />
+      <div
+        v-if="members.length"
+        class="grid grid-cols-3 sm:grid-cols-5 gap-2"
+      >
+        <StatTile
+          icon="👥"
+          label="Nhân viên"
+          :value="formatQty(members.length)"
+        />
+        <StatTile
+          icon="🟢"
+          label="Đi làm"
+          :value="formatQty(summary.present)"
+        />
+        <StatTile
+          icon="⏰"
+          label="Muộn"
+          :value="formatQty(summary.late)"
+        />
+        <StatTile
+          icon="🔴"
+          label="Vắng"
+          :value="formatQty(summary.absent)"
+        />
+        <StatTile
+          icon="🏖️"
+          label="Nghỉ"
+          :value="formatQty(summary.onLeave)"
+        />
       </div>
 
       <!-- Loading -->
-      <div v-if="loading" class="flex justify-center py-12"><LoadingSpinner /></div>
+      <div
+        v-if="loading"
+        class="flex justify-center py-12"
+      >
+        <LoadingSpinner />
+      </div>
 
       <!-- Backend not shipped -->
-      <p v-else-if="lastError && !members.length" class="text-xs text-amber-500 text-center px-4 py-3">
+      <p
+        v-else-if="lastError && !members.length"
+        class="text-xs text-amber-500 text-center px-4 py-3"
+      >
         {{ lastError }}
       </p>
 
       <!-- No data -->
-      <EmptyState v-else-if="!members.length" icon="📋" text="Chưa có dữ liệu chấm công team"
-        subtext="Team của bạn chưa có thành viên hoặc chưa có dữ liệu trong tháng này." />
+      <EmptyState
+        v-else-if="!members.length"
+        icon="📋"
+        text="Chưa có dữ liệu chấm công team"
+        subtext="Team của bạn chưa có thành viên hoặc chưa có dữ liệu trong tháng này."
+      />
 
       <!-- Grid -->
-      <div v-else class="bg-app-surface border border-app-border rounded-2xl overflow-hidden">
+      <div
+        v-else
+        class="bg-app-surface border border-app-border rounded-2xl overflow-hidden"
+      >
         <div class="overflow-x-auto">
           <table class="w-full text-sm border-collapse">
             <thead>
@@ -55,15 +130,24 @@
                 <th class="sticky left-0 z-10 bg-app-surface text-left font-bold text-xs uppercase tracking-wide px-3 py-2 min-w-[120px]">
                   Nhân viên
                 </th>
-                <th v-for="d in days" :key="d.iso" class="px-1 py-2 text-center font-bold text-[11px]">
+                <th
+                  v-for="d in days"
+                  :key="d.iso"
+                  class="px-1 py-2 text-center font-bold text-[11px]"
+                >
                   <div>{{ d.day }}</div>
-                  <div class="opacity-50">{{ d.wd }}</div>
+                  <div class="opacity-50">
+                    {{ d.wd }}
+                  </div>
                 </th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="m in members" :key="m.name"
-                class="border-t border-app-border">
+              <tr
+                v-for="m in members"
+                :key="m.name"
+                class="border-t border-app-border"
+              >
                 <td class="sticky left-0 z-10 bg-app-surface px-3 py-2">
                   <div class="flex items-center gap-2">
                     <div class="w-7 h-7 shrink-0 rounded-full bg-indigo-600/15 text-indigo-600 grid place-items-center text-[10px] font-bold">
@@ -74,11 +158,22 @@
                     </span>
                   </div>
                 </td>
-                <td v-for="d in days" :key="d.iso" class="px-1 py-2 text-center">
-                  <span v-if="cellOf(m, d.iso)" class="text-base" :title="cellTitle(cellOf(m, d.iso))">
+                <td
+                  v-for="d in days"
+                  :key="d.iso"
+                  class="px-1 py-2 text-center"
+                >
+                  <span
+                    v-if="cellOf(m, d.iso)"
+                    class="text-base"
+                    :title="cellTitle(cellOf(m, d.iso))"
+                  >
                     {{ cellIcon(cellOf(m, d.iso)) }}
                   </span>
-                  <span v-else class="text-app-text-muted/40">·</span>
+                  <span
+                    v-else
+                    class="text-app-text-muted/40"
+                  >·</span>
                 </td>
               </tr>
             </tbody>

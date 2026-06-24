@@ -1,6 +1,10 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="🏦" title="Export ngân hàng" subtitle="Xuất file lương theo kỳ" />
+    <PageHeader
+      icon="🏦"
+      title="Export ngân hàng"
+      subtitle="Xuất file lương theo kỳ"
+    />
 
     <div class="mt-4 flex-1 max-w-4xl mx-auto w-full space-y-4">
       <!-- No period selected -->
@@ -13,7 +17,10 @@
 
       <template v-else>
         <!-- Period summary -->
-        <div v-if="period" class="bg-app-surface border border-app-border rounded-2xl px-4 py-3">
+        <div
+          v-if="period"
+          class="bg-app-surface border border-app-border rounded-2xl px-4 py-3"
+        >
           <div class="flex items-center gap-3 flex-wrap">
             <div>
               <p class="font-semibold text-app-text-primary text-sm">
@@ -23,51 +30,107 @@
                 {{ formatDate(period.from_date) }} – {{ formatDate(period.to_date) }}
               </p>
             </div>
-            <StatusBadge :status="periodBadge(period.status)" class="ml-auto" />
+            <StatusBadge
+              :status="periodBadge(period.status)"
+              class="ml-auto"
+            />
           </div>
 
           <div class="mt-3 grid grid-cols-3 gap-2">
-            <StatTile label="Nhân viên" :value="formatQty(period.total_employees || 0)" />
-            <SummaryCard label="Tổng thực lĩnh" :value="period.total_net_pay" color="text-emerald-400" />
-            <SummaryCard label="Tổng thu nhập" :value="period.total_gross_pay" />
+            <StatTile
+              label="Nhân viên"
+              :value="formatQty(period.total_employees || 0)"
+            />
+            <SummaryCard
+              label="Tổng thực lĩnh"
+              :value="period.total_net_pay"
+              color="text-emerald-400"
+            />
+            <SummaryCard
+              label="Tổng thu nhập"
+              :value="period.total_gross_pay"
+            />
           </div>
 
-          <p v-if="!canExport" class="mt-2 text-[11px] text-amber-500">
+          <p
+            v-if="!canExport"
+            class="mt-2 text-[11px] text-amber-500"
+          >
             Kỳ này chưa duyệt lương — chỉ export được kỳ đã «Duyệt bảng lương» trở đi.
           </p>
         </div>
 
-        <div v-if="loadingReview" class="flex justify-center py-10"><LoadingSpinner /></div>
-        <p v-else-if="reviewError" class="text-xs text-amber-500 text-center px-4 py-2">{{ reviewError }}</p>
+        <div
+          v-if="loadingReview"
+          class="flex justify-center py-10"
+        >
+          <LoadingSpinner />
+        </div>
+        <p
+          v-else-if="reviewError"
+          class="text-xs text-amber-500 text-center px-4 py-2"
+        >
+          {{ reviewError }}
+        </p>
 
         <!-- Export actions -->
-        <div v-if="lines.length" class="flex flex-wrap gap-2">
-          <AppButton variant="primary" size="sm" :disabled="exporting || !canExport" @click="exportExcel">
+        <div
+          v-if="lines.length"
+          class="flex flex-wrap gap-2"
+        >
+          <AppButton
+            variant="primary"
+            size="sm"
+            :disabled="exporting || !canExport"
+            @click="exportExcel"
+          >
             <span class="mr-1">📊</span>{{ exporting ? 'Đang xuất…' : 'Xuất Excel' }}
           </AppButton>
-          <AppButton variant="ghost" size="sm" :disabled="exporting || !canExport" @click="exportCsv">
+          <AppButton
+            variant="ghost"
+            size="sm"
+            :disabled="exporting || !canExport"
+            @click="exportCsv"
+          >
             Xuất CSV (ngân hàng)
           </AppButton>
         </div>
 
         <!-- Preview table -->
-        <div v-if="lines.length" class="bg-app-surface border border-app-border rounded-2xl overflow-hidden">
+        <div
+          v-if="lines.length"
+          class="bg-app-surface border border-app-border rounded-2xl overflow-hidden"
+        >
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead class="bg-app-bg text-app-text-muted text-[11px] uppercase">
                 <tr>
-                  <th class="text-left px-3 py-2">Nhân viên</th>
-                  <th class="text-left px-3 py-2">Mã NV</th>
-                  <th class="text-right px-3 py-2">Thực lĩnh</th>
+                  <th class="text-left px-3 py-2">
+                    Nhân viên
+                  </th>
+                  <th class="text-left px-3 py-2">
+                    Mã NV
+                  </th>
+                  <th class="text-right px-3 py-2">
+                    Thực lĩnh
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="ln in lines" :key="ln.name || ln.employee" class="border-t border-app-border">
+                <tr
+                  v-for="ln in lines"
+                  :key="ln.name || ln.employee"
+                  class="border-t border-app-border"
+                >
                   <td class="px-3 py-2 text-app-text-primary truncate max-w-[200px]">
                     {{ ln.employee_name || ln.employee }}
                   </td>
-                  <td class="px-3 py-2 text-app-text-secondary">{{ ln.employee }}</td>
-                  <td class="px-3 py-2 text-right font-semibold text-app-text-primary">{{ formatMoney(ln.net_pay) }}</td>
+                  <td class="px-3 py-2 text-app-text-secondary">
+                    {{ ln.employee }}
+                  </td>
+                  <td class="px-3 py-2 text-right font-semibold text-app-text-primary">
+                    {{ formatMoney(ln.net_pay) }}
+                  </td>
                 </tr>
               </tbody>
             </table>

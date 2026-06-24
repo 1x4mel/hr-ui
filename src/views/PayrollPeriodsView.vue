@@ -1,6 +1,10 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="📆" title="Kỳ lương" subtitle="Danh sách kỳ lương & trạng thái" />
+    <PageHeader
+      icon="📆"
+      title="Kỳ lương"
+      subtitle="Danh sách kỳ lương & trạng thái"
+    />
 
     <div class="mt-4 flex-1 max-w-4xl mx-auto w-full space-y-4">
       <!-- Header actions -->
@@ -12,26 +16,60 @@
             class="bg-app-surface border border-app-border rounded-xl px-2 py-1.5 text-sm text-app-text-primary"
             @change="reload"
           >
-            <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}</option>
+            <option
+              v-for="y in yearOptions"
+              :key="y"
+              :value="y"
+            >
+              {{ y }}
+            </option>
           </select>
         </div>
-        <AppButton variant="ghost" size="sm" @click="reload" :disabled="loading">
+        <AppButton
+          variant="ghost"
+          size="sm"
+          :disabled="loading"
+          @click="reload"
+        >
           <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Làm mới' }}
         </AppButton>
       </div>
 
       <!-- Summary tiles -->
-      <div v-if="periods.length" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <StatTile label="Tổng kỳ" :value="periods.length" />
-        <StatTile label="Đã phát hành" :value="countBy('Published')" />
-        <StatTile label="Chờ xử lý" :value="periods.length - countBy('Published') - countBy('Cancelled')" />
-        <StatTile label="Đã hủy" :value="countBy('Cancelled')" />
+      <div
+        v-if="periods.length"
+        class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+      >
+        <StatTile
+          label="Tổng kỳ"
+          :value="periods.length"
+        />
+        <StatTile
+          label="Đã phát hành"
+          :value="countBy('Published')"
+        />
+        <StatTile
+          label="Chờ xử lý"
+          :value="periods.length - countBy('Published') - countBy('Cancelled')"
+        />
+        <StatTile
+          label="Đã hủy"
+          :value="countBy('Cancelled')"
+        />
       </div>
 
       <!-- States -->
-      <div v-if="loading" class="flex justify-center py-10"><LoadingSpinner /></div>
+      <div
+        v-if="loading"
+        class="flex justify-center py-10"
+      >
+        <LoadingSpinner />
+      </div>
 
-      <p v-else-if="error && !periods.length" class="text-xs text-amber-500 text-center px-4 py-2">
+      <p
+        v-else-if="error && !periods.length"
+        class="text-xs text-amber-500 text-center px-4 py-2"
+      >
         {{ error }}
       </p>
 
@@ -43,7 +81,10 @@
       />
 
       <!-- Period cards -->
-      <ul v-else class="space-y-2">
+      <ul
+        v-else
+        class="space-y-2"
+      >
         <li
           v-for="p in sortedPeriods"
           :key="p.name"
@@ -63,19 +104,38 @@
 
             <div class="ml-auto flex items-center gap-3 text-right">
               <div>
-                <p class="text-[11px] text-app-text-muted">Thực lĩnh</p>
-                <p class="text-sm font-semibold text-app-text-primary">{{ formatMoney(p.total_net_pay) }}</p>
+                <p class="text-[11px] text-app-text-muted">
+                  Thực lĩnh
+                </p>
+                <p class="text-sm font-semibold text-app-text-primary">
+                  {{ formatMoney(p.total_net_pay) }}
+                </p>
               </div>
               <div>
-                <p class="text-[11px] text-app-text-muted">Nhân viên</p>
-                <p class="text-sm font-semibold text-app-text-primary">{{ formatQty(p.total_employees || 0) }}</p>
+                <p class="text-[11px] text-app-text-muted">
+                  Nhân viên
+                </p>
+                <p class="text-sm font-semibold text-app-text-primary">
+                  {{ formatQty(p.total_employees || 0) }}
+                </p>
               </div>
             </div>
           </div>
 
           <div class="mt-2 flex flex-wrap gap-2">
-            <AppButton variant="ghost" size="sm" @click="goReview(p)">Chi tiết / Tính lương</AppButton>
-            <AppButton variant="ghost" size="sm" @click="goExport(p)" :disabled="!canExport(p.status)">
+            <AppButton
+              variant="ghost"
+              size="sm"
+              @click="goReview(p)"
+            >
+              Chi tiết / Tính lương
+            </AppButton>
+            <AppButton
+              variant="ghost"
+              size="sm"
+              :disabled="!canExport(p.status)"
+              @click="goExport(p)"
+            >
               Export ngân hàng
             </AppButton>
           </div>

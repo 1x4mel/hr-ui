@@ -2,12 +2,19 @@
   <div>
     <AppButton
       v-if="hasMore && !loading"
-      variant="neutral" size="md" class="w-full mt-6 !py-4"
+      variant="neutral"
+      size="md"
+      class="w-full mt-6 !py-4"
       @click="$emit('loadMore')"
     >
       {{ label }}
     </AppButton>
-    <div v-if="loading && itemCount > 0" class="text-center py-6 text-app-text-muted text-[10px] font-black uppercase tracking-widest animate-pulse">{{ loadingText }}</div>
+    <div
+      v-if="loading && itemCount > 0"
+      class="text-center py-6 text-app-text-muted text-[10px] font-black uppercase tracking-widest animate-pulse"
+    >
+      {{ loadingText }}
+    </div>
   </div>
 </template>
 

@@ -4,8 +4,11 @@
     :disabled="disabled || loading"
   >
     <span :class="{ 'opacity-0': loading }"><slot /></span>
-    <div v-if="loading" class="absolute inset-0 flex items-center justify-center">
-      <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+    <div
+      v-if="loading"
+      class="absolute inset-0 flex items-center justify-center"
+    >
+      <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
     </div>
   </button>
 </template>

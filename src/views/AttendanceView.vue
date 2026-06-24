@@ -1,9 +1,16 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="📍" title="Chấm công" subtitle="Chấm công hàng ngày" />
+    <PageHeader
+      icon="📍"
+      title="Chấm công"
+      subtitle="Chấm công hàng ngày"
+    />
 
     <!-- Account not linked to an employee (plan §16 edge case) -->
-    <div v-if="!employee" class="mt-4">
+    <div
+      v-if="!employee"
+      class="mt-4"
+    >
       <EmptyState
         icon="👤"
         text="Tài khoản chưa liên kết nhân viên"
@@ -42,26 +49,44 @@
           <span class="text-app-text-muted font-medium">Tháng {{ monthLabel }}</span>
           <div class="flex items-center gap-4 ml-auto">
             <div class="text-center">
-              <p class="font-bold text-app-text-primary leading-none">{{ summary?.worked_days ?? 0 }}</p>
-              <p class="text-[10px] text-app-text-muted uppercase tracking-wide">công</p>
+              <p class="font-bold text-app-text-primary leading-none">
+                {{ summary?.worked_days ?? 0 }}
+              </p>
+              <p class="text-[10px] text-app-text-muted uppercase tracking-wide">
+                công
+              </p>
             </div>
             <div class="text-center">
-              <p class="font-bold text-app-text-primary leading-none">{{ summary?.late_count ?? 0 }}</p>
-              <p class="text-[10px] text-app-text-muted uppercase tracking-wide">muộn</p>
+              <p class="font-bold text-app-text-primary leading-none">
+                {{ summary?.late_count ?? 0 }}
+              </p>
+              <p class="text-[10px] text-app-text-muted uppercase tracking-wide">
+                muộn
+              </p>
             </div>
             <div class="text-center">
-              <p class="font-bold text-app-text-primary leading-none">{{ otLabel }}</p>
-              <p class="text-[10px] text-app-text-muted uppercase tracking-wide">OT</p>
+              <p class="font-bold text-app-text-primary leading-none">
+                {{ otLabel }}
+              </p>
+              <p class="text-[10px] text-app-text-muted uppercase tracking-wide">
+                OT
+              </p>
             </div>
           </div>
         </div>
 
         <!-- Backend not shipped yet -->
-        <div v-if="lastError && !today" class="text-xs text-amber-500 text-center px-4">
+        <div
+          v-if="lastError && !today"
+          class="text-xs text-amber-500 text-center px-4"
+        >
           {{ lastError }}
         </div>
 
-        <div v-if="loading" class="flex justify-center py-6">
+        <div
+          v-if="loading"
+          class="flex justify-center py-6"
+        >
           <LoadingSpinner />
         </div>
       </div>

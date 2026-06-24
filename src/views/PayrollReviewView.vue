@@ -1,6 +1,10 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="🧮" title="Tính lương" subtitle="Tổng hợp & duyệt bảng lương kỳ" />
+    <PageHeader
+      icon="🧮"
+      title="Tính lương"
+      subtitle="Tổng hợp & duyệt bảng lương kỳ"
+    />
 
     <div class="mt-4 flex-1 max-w-5xl mx-auto w-full space-y-4">
       <!-- No period selected -->
@@ -20,13 +24,25 @@
                 Tháng {{ monthLabel }} <span class="text-app-text-muted">·</span>
                 {{ period ? formatDate(period.from_date) : '' }} – {{ period ? formatDate(period.to_date) : '' }}
               </p>
-              <p v-if="period?.company" class="text-[11px] text-app-text-muted">{{ period.company }}</p>
+              <p
+                v-if="period?.company"
+                class="text-[11px] text-app-text-muted"
+              >
+                {{ period.company }}
+              </p>
             </div>
-            <StatusBadge v-if="period" :status="periodBadge(period.status)" class="ml-auto" />
+            <StatusBadge
+              v-if="period"
+              :status="periodBadge(period.status)"
+              class="ml-auto"
+            />
           </div>
 
           <!-- Action bar gated by status -->
-          <div v-if="period" class="mt-3 flex flex-wrap gap-2">
+          <div
+            v-if="period"
+            class="mt-3 flex flex-wrap gap-2"
+          >
             <AppButton
               variant="primary"
               size="sm"
@@ -59,24 +75,54 @@
             >
               {{ publishing ? 'Đang phát hành…' : 'Phát hành payslip' }}
             </AppButton>
-            <AppButton variant="ghost" size="sm" @click="goExport" :disabled="!can('export')">
+            <AppButton
+              variant="ghost"
+              size="sm"
+              :disabled="!can('export')"
+              @click="goExport"
+            >
               Export ngân hàng
             </AppButton>
           </div>
         </div>
 
         <!-- Totals -->
-        <div v-if="period" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <StatTile label="Nhân viên" :value="formatQty(period.total_employees || 0)" />
-          <SummaryCard label="Tổng thu nhập" :value="period.total_gross_pay" />
-          <SummaryCard label="Tổng khấu trừ" :value="period.total_deductions" color="text-red-400" />
-          <SummaryCard label="Tổng thực lĩnh" :value="period.total_net_pay" color="text-emerald-400" />
+        <div
+          v-if="period"
+          class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+        >
+          <StatTile
+            label="Nhân viên"
+            :value="formatQty(period.total_employees || 0)"
+          />
+          <SummaryCard
+            label="Tổng thu nhập"
+            :value="period.total_gross_pay"
+          />
+          <SummaryCard
+            label="Tổng khấu trừ"
+            :value="period.total_deductions"
+            color="text-red-400"
+          />
+          <SummaryCard
+            label="Tổng thực lĩnh"
+            :value="period.total_net_pay"
+            color="text-emerald-400"
+          />
         </div>
 
         <!-- Lines -->
-        <div v-if="loadingReview" class="flex justify-center py-10"><LoadingSpinner /></div>
+        <div
+          v-if="loadingReview"
+          class="flex justify-center py-10"
+        >
+          <LoadingSpinner />
+        </div>
 
-        <p v-else-if="reviewError" class="text-xs text-amber-500 text-center px-4 py-2">
+        <p
+          v-else-if="reviewError"
+          class="text-xs text-amber-500 text-center px-4 py-2"
+        >
           {{ reviewError }}
         </p>
 
@@ -87,18 +133,35 @@
           subtext="Nhấn «Tính lương» để tạo các dòng cho nhân viên trong kỳ."
         />
 
-        <div v-else class="bg-app-surface border border-app-border rounded-2xl overflow-hidden">
+        <div
+          v-else
+          class="bg-app-surface border border-app-border rounded-2xl overflow-hidden"
+        >
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead class="bg-app-bg text-app-text-muted text-[11px] uppercase">
                 <tr>
-                  <th class="text-left px-3 py-2">Nhân viên</th>
-                  <th class="text-right px-3 py-2">Công</th>
-                  <th class="text-right px-3 py-2">Giờ OT</th>
-                  <th class="text-right px-3 py-2">Tổng thu nhập</th>
-                  <th class="text-right px-3 py-2">Khấu trừ</th>
-                  <th class="text-right px-3 py-2">Thực lĩnh</th>
-                  <th class="text-center px-3 py-2">Trạng thái</th>
+                  <th class="text-left px-3 py-2">
+                    Nhân viên
+                  </th>
+                  <th class="text-right px-3 py-2">
+                    Công
+                  </th>
+                  <th class="text-right px-3 py-2">
+                    Giờ OT
+                  </th>
+                  <th class="text-right px-3 py-2">
+                    Tổng thu nhập
+                  </th>
+                  <th class="text-right px-3 py-2">
+                    Khấu trừ
+                  </th>
+                  <th class="text-right px-3 py-2">
+                    Thực lĩnh
+                  </th>
+                  <th class="text-center px-3 py-2">
+                    Trạng thái
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -111,13 +174,28 @@
                     <p class="font-medium text-app-text-primary truncate max-w-[180px]">
                       {{ ln.employee_name || ln.employee }}
                     </p>
-                    <p v-if="ln.department" class="text-[11px] text-app-text-muted truncate">{{ ln.department }}</p>
+                    <p
+                      v-if="ln.department"
+                      class="text-[11px] text-app-text-muted truncate"
+                    >
+                      {{ ln.department }}
+                    </p>
                   </td>
-                  <td class="px-3 py-2 text-right text-app-text-secondary">{{ formatQty(ln.payable_days) }}</td>
-                  <td class="px-3 py-2 text-right text-app-text-secondary">{{ formatQty(ln.overtime_hours) }}</td>
-                  <td class="px-3 py-2 text-right text-app-text-secondary">{{ formatMoney(ln.gross_pay) }}</td>
-                  <td class="px-3 py-2 text-right text-red-400">{{ formatMoney(ln.total_deduction) }}</td>
-                  <td class="px-3 py-2 text-right font-semibold text-app-text-primary">{{ formatMoney(ln.net_pay) }}</td>
+                  <td class="px-3 py-2 text-right text-app-text-secondary">
+                    {{ formatQty(ln.payable_days) }}
+                  </td>
+                  <td class="px-3 py-2 text-right text-app-text-secondary">
+                    {{ formatQty(ln.overtime_hours) }}
+                  </td>
+                  <td class="px-3 py-2 text-right text-app-text-secondary">
+                    {{ formatMoney(ln.gross_pay) }}
+                  </td>
+                  <td class="px-3 py-2 text-right text-red-400">
+                    {{ formatMoney(ln.total_deduction) }}
+                  </td>
+                  <td class="px-3 py-2 text-right font-semibold text-app-text-primary">
+                    {{ formatMoney(ln.net_pay) }}
+                  </td>
                   <td class="px-3 py-2 text-center">
                     <StatusBadge :status="lineBadge(ln.status)" />
                   </td>

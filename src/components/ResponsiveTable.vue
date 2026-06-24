@@ -7,7 +7,10 @@
       :class="[desktopClass, outerClass, roundedClass]"
       data-scroll
     >
-      <table class="w-full text-sm" :style="minWidth ? { minWidth: `${minWidth}px` } : {}">
+      <table
+        class="w-full text-sm"
+        :style="minWidth ? { minWidth: `${minWidth}px` } : {}"
+      >
         <thead>
           <tr class="sticky top-0 z-10 text-app-text-muted text-[10px] font-black uppercase tracking-[0.2em] border-b border-app-border bg-app-surface">
             <slot name="header" />
@@ -20,7 +23,12 @@
       <slot name="after-table" />
     </div>
     <!-- Mobile: Slot -->
-    <div v-if="$slots.mobile" class="md:hidden flex-1 overflow-auto custom-scrollbar" :class="mobileClass" data-scroll>
+    <div
+      v-if="$slots.mobile"
+      class="md:hidden flex-1 overflow-auto custom-scrollbar"
+      :class="mobileClass"
+      data-scroll
+    >
       <slot name="mobile" />
     </div>
   </div>

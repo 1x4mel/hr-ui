@@ -1,7 +1,15 @@
 <template>
   <div>
-    <PageHeader icon="📊" title="Tổng quan" subtitle="Trang tổng quan theo vai trò" />
-    <EmptyState icon="📊" text="Tổng quan" subtext="Sắp có — đang chờ backend gege_hr." />
+    <PageHeader
+      icon="📊"
+      title="Tổng quan"
+      subtitle="Trang tổng quan theo vai trò"
+    />
+    <EmptyState
+      icon="📊"
+      text="Tổng quan"
+      subtext="Sắp có — đang chờ backend gege_hr."
+    />
   </div>
 </template>
 

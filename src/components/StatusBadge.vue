@@ -1,6 +1,8 @@
 <template>
-  <span class="font-black shrink-0 shadow-sm border border-black/5"
-    :class="[hrStatusBadge(status), sizeClass]">{{ status }}</span>
+  <span
+    class="font-black shrink-0 shadow-sm border border-black/5"
+    :class="[hrStatusBadge(status), sizeClass]"
+  >{{ status }}</span>
 </template>
 
 <script setup>

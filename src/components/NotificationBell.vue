@@ -1,28 +1,43 @@
 <template>
-  <div ref="root" class="relative">
+  <div
+    ref="root"
+    class="relative"
+  >
     <!-- Bell trigger -->
-    <button type="button"
-      @click="toggleOpen"
+    <button
+      type="button"
       class="relative w-9 h-9 flex items-center justify-center rounded-lg text-app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 transition"
       :title="unavailable ? 'Thông báo (chưa khả dụng)' : 'Thông báo'"
-      aria-label="Thông báo">
+      aria-label="Thông báo"
+      @click="toggleOpen"
+    >
       <span class="text-lg">🔔</span>
-      <span v-if="unreadCount > 0"
-        class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center ring-2 ring-app-surface">
+      <span
+        v-if="unreadCount > 0"
+        class="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center ring-2 ring-app-surface"
+      >
         {{ unreadCount > 99 ? '99+' : unreadCount }}
       </span>
     </button>
 
     <!-- Dropdown panel -->
     <transition name="notif-pop">
-      <div v-if="open"
+      <div
+        v-if="open"
         class="absolute right-0 mt-2 w-[22rem] max-w-[calc(100vw-2rem)] bg-app-surface border border-app-border rounded-xl shadow-2xl z-50 overflow-hidden flex flex-col"
-        style="max-height: min(70vh, 32rem);">
+        style="max-height: min(70vh, 32rem);"
+      >
         <!-- Header -->
         <div class="flex items-center justify-between px-4 py-3 border-b border-app-border">
-          <p class="text-app-text-primary font-bold text-sm">Thông báo</p>
-          <button v-if="unreadCount > 0" type="button" @click="onMarkAllRead"
-            class="text-[11px] font-medium text-indigo-600 hover:text-indigo-500 transition">
+          <p class="text-app-text-primary font-bold text-sm">
+            Thông báo
+          </p>
+          <button
+            v-if="unreadCount > 0"
+            type="button"
+            class="text-[11px] font-medium text-indigo-600 hover:text-indigo-500 transition"
+            @click="onMarkAllRead"
+          >
             Đánh dấu đã đọc tất cả
           </button>
         </div>
@@ -30,49 +45,90 @@
         <!-- Body -->
         <div class="flex-1 overflow-y-auto overscroll-y-contain">
           <!-- Loading skeleton -->
-          <div v-if="loading && !hasAny" class="px-4 py-6 space-y-3">
-            <div v-for="i in 3" :key="i" class="flex gap-3 animate-pulse">
-              <div class="w-9 h-9 rounded-full bg-app-border"></div>
+          <div
+            v-if="loading && !hasAny"
+            class="px-4 py-6 space-y-3"
+          >
+            <div
+              v-for="i in 3"
+              :key="i"
+              class="flex gap-3 animate-pulse"
+            >
+              <div class="w-9 h-9 rounded-full bg-app-border" />
               <div class="flex-1 space-y-2 py-1">
-                <div class="h-3 w-2/3 rounded bg-app-border"></div>
-                <div class="h-3 w-full rounded bg-app-border"></div>
+                <div class="h-3 w-2/3 rounded bg-app-border" />
+                <div class="h-3 w-full rounded bg-app-border" />
               </div>
             </div>
           </div>
 
           <!-- Backend not shipped -->
-          <div v-else-if="unavailable" class="px-4 py-8 text-center">
-            <p class="text-3xl mb-2">🔕</p>
-            <p class="text-app-text-secondary text-sm font-medium">Thông báo chưa khả dụng</p>
-            <p class="text-app-text-muted text-xs mt-1">Tính năng sẽ hoạt động khi hệ thống cập nhật.</p>
+          <div
+            v-else-if="unavailable"
+            class="px-4 py-8 text-center"
+          >
+            <p class="text-3xl mb-2">
+              🔕
+            </p>
+            <p class="text-app-text-secondary text-sm font-medium">
+              Thông báo chưa khả dụng
+            </p>
+            <p class="text-app-text-muted text-xs mt-1">
+              Tính năng sẽ hoạt động khi hệ thống cập nhật.
+            </p>
           </div>
 
           <!-- Empty -->
-          <div v-else-if="!hasAny" class="px-4 py-8 text-center">
-            <p class="text-3xl mb-2">📭</p>
-            <p class="text-app-text-secondary text-sm font-medium">Chưa có thông báo</p>
-            <p class="text-app-text-muted text-xs mt-1">Bạn sẽ thấy các cập nhật chấm công, nghỉ phép, lương ở đây.</p>
+          <div
+            v-else-if="!hasAny"
+            class="px-4 py-8 text-center"
+          >
+            <p class="text-3xl mb-2">
+              📭
+            </p>
+            <p class="text-app-text-secondary text-sm font-medium">
+              Chưa có thông báo
+            </p>
+            <p class="text-app-text-muted text-xs mt-1">
+              Bạn sẽ thấy các cập nhật chấm công, nghỉ phép, lương ở đây.
+            </p>
           </div>
 
           <!-- List -->
-          <ul v-else class="divide-y divide-app-border">
-            <li v-for="n in notifications" :key="n.name">
-              <button type="button" @click="onRowClick(n)"
+          <ul
+            v-else
+            class="divide-y divide-app-border"
+          >
+            <li
+              v-for="n in notifications"
+              :key="n.name"
+            >
+              <button
+                type="button"
                 class="w-full flex gap-3 px-4 py-3 text-left transition hover:bg-indigo-500/5"
-                :class="!isRead(n) ? 'bg-indigo-500/[0.04]' : ''">
+                :class="!isRead(n) ? 'bg-indigo-500/[0.04]' : ''"
+                @click="onRowClick(n)"
+              >
                 <!-- Icon / unread dot -->
                 <span class="relative shrink-0">
-                  <span class="w-9 h-9 rounded-full flex items-center justify-center text-base"
-                    :class="iconWrapClass(n)">{{ iconFor(n) }}</span>
-                  <span v-if="!isRead(n)"
-                    class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-indigo-600 ring-2 ring-app-surface"></span>
+                  <span
+                    class="w-9 h-9 rounded-full flex items-center justify-center text-base"
+                    :class="iconWrapClass(n)"
+                  >{{ iconFor(n) }}</span>
+                  <span
+                    v-if="!isRead(n)"
+                    class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-indigo-600 ring-2 ring-app-surface"
+                  />
                 </span>
                 <!-- Content -->
                 <span class="flex-1 min-w-0">
                   <span class="flex items-center gap-2">
                     <span class="text-app-text-primary text-xs font-bold truncate">{{ n.title || typeLabel(n) }}</span>
                   </span>
-                  <span v-if="n.message" class="block text-app-text-secondary text-xs mt-0.5 line-clamp-2">{{ n.message }}</span>
+                  <span
+                    v-if="n.message"
+                    class="block text-app-text-secondary text-xs mt-0.5 line-clamp-2"
+                  >{{ n.message }}</span>
                   <span class="block text-app-text-muted text-[10px] mt-1">{{ typeLabel(n) }} · {{ timeAgo(n) }}</span>
                 </span>
               </button>
@@ -148,7 +204,7 @@ async function onRowClick(n) {
   if (!isRead(n)) {
     try {
       await markRead(n.name)
-    } catch (_) {
+    } catch {
       /* keep going — navigation still allowed */
     }
   }

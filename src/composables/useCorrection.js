@@ -6,8 +6,8 @@
  * Responsibilities:
  *  - Load the employee's correction requests (optionally filtered by date range).
  *  - Submit a new correction request (7 correction types).
- *  - Cancel a Draft/Pending correction request (via setValue of workflow_state
- *    until a dedicated backend cancel endpoint ships — mirrors useOvertime).
+ *  - Cancel a Draft/Pending correction request via the dedicated backend
+ *    cancel endpoint (Rejected + audit trail; Approved requests blocked).
  *
  * Degrades gracefully: if the gege_hr endpoints are not shipped yet, the loaders
  * reject with a friendly message and the UI shows the "backend pending" state —
@@ -17,8 +17,8 @@ import { ref, readonly } from 'vue'
 import {
   fetchMyCorrectionRequests,
   submitCorrectionRequest,
+  cancelCorrectionRequest,
 } from '../api/index.js'
-import { setValue } from '../api/index.js'
 
 // ---- singleton state -------------------------------------------------------
 const requests = ref([])          // list of VN Attendance Correction Request rows
@@ -68,15 +68,15 @@ export function useCorrection() {
   }
 
   /**
-   * Cancel a Draft/Pending correction request by flipping its workflow_state
-   * (kept client-side until a dedicated cancel endpoint ships). Mirrors the
-   * useOvertime cancel pattern.
+   * Cancel a Draft/Pending correction request via the dedicated backend
+   * endpoint (Rejected + audit trail; Approved requests blocked server-side).
+   * Mirrors the useOvertime cancel pattern.
    */
   async function cancel(name, employee) {
     if (!name) return
     cancellingId.value = name
     try {
-      await setValue('VN Attendance Correction Request', name, 'workflow_state', 'Cancelled')
+      await cancelCorrectionRequest(name)
       if (employee) await loadRequests(employee).catch(() => {})
     } finally {
       cancellingId.value = ''

@@ -13,13 +13,35 @@
         class="p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-all backdrop-blur-md"
         @click.stop
       >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        ><path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+        /></svg>
       </a>
       <button
-        @click="close"
         class="p-3 bg-white/10 hover:bg-white/20 text-white rounded-full transition-all backdrop-blur-md"
+        @click="close"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        ><path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        /></svg>
       </button>
     </div>
 
@@ -31,7 +53,7 @@
       class="max-w-[90vw] max-h-[90vh] object-contain rounded-lg"
       :class="showPanZoom ? 'pointer-events-none select-none' : ''"
       @click.stop
-    />
+    >
 
     <!-- Video -->
     <video
@@ -53,13 +75,13 @@
       <div class="flex items-center gap-4 w-full px-2">
         <span class="text-[10px] font-bold text-app-text-muted">1.0x</span>
         <input
-          type="range"
           v-model="zoom"
+          type="range"
           min="1"
           max="4"
           step="0.1"
           class="flex-1 accent-indigo-600 h-1 bg-app-bg rounded-lg appearance-none cursor-pointer"
-        />
+        >
         <span class="text-[10px] font-bold text-indigo-600">{{ zoom }}x</span>
       </div>
     </div>
@@ -72,7 +94,7 @@
       @mousemove="doPan"
       @mouseup="stopPan"
       @mouseleave="stopPan"
-    ></div>
+    />
 
     <!-- Bottom bar -->
     <div
@@ -80,7 +102,10 @@
       class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-app-surface/80 backdrop-blur px-4 py-3 rounded-2xl border border-app-border shadow-2xl"
       @click.stop
     >
-      <span v-if="item.note" class="text-app-text-secondary text-xs truncate max-w-48">{{ item.note }}</span>
+      <span
+        v-if="item.note"
+        class="text-app-text-secondary text-xs truncate max-w-48"
+      >{{ item.note }}</span>
       <a
         v-if="showDownload && item.attachment"
         :href="item.attachment"
@@ -99,7 +124,7 @@ import { isImage, isVideo } from '../utils/format.js'
 
 const props = defineProps({
   open: Boolean,
-  item: Object,
+  item: { type: Object, default: () => null },
   showDownload: { type: Boolean, default: true },
   showPanZoom: { type: Boolean, default: false },
   showExternalLink: { type: Boolean, default: false },

@@ -1,6 +1,10 @@
 <template>
   <div class="flex flex-col min-h-full">
-    <PageHeader icon="⚠️" title="Lỗi công" subtitle="Xử lý các ngoại lệ chấm công" />
+    <PageHeader
+      icon="⚠️"
+      title="Lỗi công"
+      subtitle="Xử lý các ngoại lệ chấm công"
+    />
 
     <div class="mt-4 flex-1 max-w-4xl mx-auto w-full space-y-4">
       <!-- Filters -->
@@ -15,25 +19,56 @@
               ? 'bg-indigo-600 text-white border-indigo-600'
               : 'bg-app-surface text-app-text-secondary border-app-border hover:border-indigo-500/40'"
             @click="setStatusFilter(opt.value)"
-          >{{ opt.label }}</button>
+          >
+            {{ opt.label }}
+          </button>
         </div>
-        <AppButton variant="ghost" size="sm" class="ml-auto" @click="reload" :disabled="loading">
+        <AppButton
+          variant="ghost"
+          size="sm"
+          class="ml-auto"
+          :disabled="loading"
+          @click="reload"
+        >
           <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Làm mới' }}
         </AppButton>
       </div>
 
       <!-- Summary tiles -->
-      <div v-if="exceptions.length || loading" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <StatTile label="Tổng" :value="exceptions.length" />
-        <StatTile label="Đang mở" :value="countBy('Open') + countBy('In Progress')" />
-        <StatTile label="Leo thang" :value="countBy('Escalated')" />
-        <StatTile label="Đã xử lý" :value="countBy('Resolved') + countBy('Ignored')" />
+      <div
+        v-if="exceptions.length || loading"
+        class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+      >
+        <StatTile
+          label="Tổng"
+          :value="exceptions.length"
+        />
+        <StatTile
+          label="Đang mở"
+          :value="countBy('Open') + countBy('In Progress')"
+        />
+        <StatTile
+          label="Leo thang"
+          :value="countBy('Escalated')"
+        />
+        <StatTile
+          label="Đã xử lý"
+          :value="countBy('Resolved') + countBy('Ignored')"
+        />
       </div>
 
       <!-- States -->
-      <div v-if="loading" class="flex justify-center py-10"><LoadingSpinner /></div>
+      <div
+        v-if="loading"
+        class="flex justify-center py-10"
+      >
+        <LoadingSpinner />
+      </div>
 
-      <p v-else-if="error && !exceptions.length" class="text-xs text-amber-500 text-center px-4 py-2">
+      <p
+        v-else-if="error && !exceptions.length"
+        class="text-xs text-amber-500 text-center px-4 py-2"
+      >
         {{ error }}
       </p>
 
@@ -45,7 +80,10 @@
       />
 
       <!-- Exception list -->
-      <ul v-else class="space-y-2">
+      <ul
+        v-else
+        class="space-y-2"
+      >
         <li
           v-for="exc in sortedExceptions"
           :key="exc.name"
@@ -64,7 +102,10 @@
                 {{ exceptionTypeLabel(exc.exception_type) }}
                 · {{ weekdayLabel(exc.work_date) }} {{ formatDate(exc.work_date) }}
               </p>
-              <p v-if="exc.description" class="text-xs text-app-text-secondary mt-1 line-clamp-2">
+              <p
+                v-if="exc.description"
+                class="text-xs text-app-text-secondary mt-1 line-clamp-2"
+              >
                 {{ exc.description }}
               </p>
             </div>
@@ -72,7 +113,10 @@
           </div>
 
           <div class="mt-2 flex items-center gap-2 flex-wrap">
-            <span v-if="exc.assigned_to" class="text-[11px] text-app-text-muted">
+            <span
+              v-if="exc.assigned_to"
+              class="text-[11px] text-app-text-muted"
+            >
               Phụ trách: {{ exc.assigned_to }}
             </span>
             <div class="ml-auto flex gap-2">
@@ -85,7 +129,10 @@
               >
                 {{ resolving ? 'Đang xử lý…' : '🛠️ Xử lý' }}
               </AppButton>
-              <span v-else class="text-[11px] text-app-text-muted">
+              <span
+                v-else
+                class="text-[11px] text-app-text-muted"
+              >
                 <span v-if="exc.resolved_by">đã xử lý bởi {{ exc.resolved_by }}</span>
               </span>
             </div>
@@ -95,17 +142,28 @@
     </div>
 
     <!-- Resolve dialog -->
-    <ModalWrapper v-model="resolveOpen" size="md">
+    <ModalWrapper
+      v-model="resolveOpen"
+      size="md"
+    >
       <template #header>
         <div class="px-6 pt-6 pb-3">
-          <h3 class="text-sm font-bold text-app-text-primary">Xử lý lỗi công</h3>
-          <p v-if="resolveTarget" class="text-[11px] text-app-text-muted mt-0.5">
+          <h3 class="text-sm font-bold text-app-text-primary">
+            Xử lý lỗi công
+          </h3>
+          <p
+            v-if="resolveTarget"
+            class="text-[11px] text-app-text-muted mt-0.5"
+          >
             {{ resolveTarget.employee_name || resolveTarget.employee }} —
             {{ exceptionTypeLabel(resolveTarget.exception_type) }}
           </p>
         </div>
       </template>
-      <form class="space-y-3 px-6 pb-6" @submit.prevent="onResolve">
+      <form
+        class="space-y-3 px-6 pb-6"
+        @submit.prevent="onResolve"
+      >
         <div>
           <label class="block text-xs text-app-text-muted mb-1">Trạng thái kết quả</label>
           <div class="flex gap-2">
@@ -118,14 +176,22 @@
                 ? 'bg-indigo-600 text-white border-indigo-600'
                 : 'bg-app-surface text-app-text-secondary border-app-border'"
               @click="resolveForm.status = opt.value"
-            >{{ opt.label }}</button>
+            >
+              {{ opt.label }}
+            </button>
           </div>
         </div>
         <div>
           <label class="block text-xs text-app-text-muted mb-1">Cách xử lý</label>
-          <select v-model="resolveForm.resolution_type"
-            class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary">
-            <option v-for="opt in EXCEPTION_RESOLUTION_OPTIONS" :key="opt.value" :value="opt.value">
+          <select
+            v-model="resolveForm.resolution_type"
+            class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary"
+          >
+            <option
+              v-for="opt in EXCEPTION_RESOLUTION_OPTIONS"
+              :key="opt.value"
+              :value="opt.value"
+            >
               {{ opt.label }}
             </option>
           </select>
@@ -137,11 +203,21 @@
             rows="3"
             placeholder="Mô tả cách xử lý / lý do bỏ qua…"
             class="w-full bg-app-surface border border-app-border rounded-xl px-3 py-2 text-sm text-app-text-primary resize-none"
-          ></textarea>
+          />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <AppButton variant="ghost" type="button" @click="closeResolve">Hủy</AppButton>
-          <AppButton variant="primary" type="submit" :disabled="resolving">
+          <AppButton
+            variant="ghost"
+            type="button"
+            @click="closeResolve"
+          >
+            Hủy
+          </AppButton>
+          <AppButton
+            variant="primary"
+            type="submit"
+            :disabled="resolving"
+          >
             {{ resolving ? 'Đang lưu…' : 'Lưu xử lý' }}
           </AppButton>
         </div>

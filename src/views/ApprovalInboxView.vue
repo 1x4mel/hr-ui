@@ -14,32 +14,51 @@
           <span class="font-bold text-app-text-primary">{{ pendingCount }}</span>
           <span class="text-app-text-muted">yêu cầu</span>
         </div>
-        <AppButton variant="ghost" size="sm" @click="refresh" :disabled="loading">
+        <AppButton
+          variant="ghost"
+          size="sm"
+          :disabled="loading"
+          @click="refresh"
+        >
           <span class="mr-1">🔄</span>{{ loading ? 'Đang tải…' : 'Làm mới' }}
         </AppButton>
       </div>
 
       <!-- Type filter -->
-      <div v-if="visibleTypes.length" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div
+        v-if="visibleTypes.length"
+        class="flex items-center gap-1.5 overflow-x-auto pb-1"
+      >
         <button
           v-for="opt in typeFilterOptions"
           :key="opt.value || 'all'"
-          @click="activeType = opt.value"
           class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition"
           :class="activeType === opt.value
             ? 'bg-indigo-600 text-white border-indigo-600'
             : 'bg-app-surface text-app-text-secondary border-app-border hover:border-indigo-500/50'"
+          @click="activeType = opt.value"
         >
           {{ opt.icon }} {{ opt.label }}
-          <span v-if="opt.count" class="ml-1 opacity-75">({{ opt.count }})</span>
+          <span
+            v-if="opt.count"
+            class="ml-1 opacity-75"
+          >({{ opt.count }})</span>
         </button>
       </div>
 
       <!-- Loading -->
-      <div v-if="loading" class="flex justify-center py-12"><LoadingSpinner /></div>
+      <div
+        v-if="loading"
+        class="flex justify-center py-12"
+      >
+        <LoadingSpinner />
+      </div>
 
       <!-- Backend-not-shipped -->
-      <p v-else-if="lastError && !hasRequests" class="text-xs text-amber-500 text-center px-4 py-3">
+      <p
+        v-else-if="lastError && !hasRequests"
+        class="text-xs text-amber-500 text-center px-4 py-3"
+      >
         {{ lastError }}
       </p>
 
@@ -54,20 +73,45 @@
       <!-- Inbox groups -->
       <template v-else>
         <!-- Bulk action bar (floating) -->
-        <div v-if="selectedCount > 0"
-          class="sticky top-0 z-20 -mx-1 flex items-center justify-between gap-2 bg-app-surface/95 backdrop-blur border border-app-border rounded-2xl px-3 py-2 shadow-lg">
+        <div
+          v-if="selectedCount > 0"
+          class="sticky top-0 z-20 -mx-1 flex items-center justify-between gap-2 bg-app-surface/95 backdrop-blur border border-app-border rounded-2xl px-3 py-2 shadow-lg"
+        >
           <span class="text-sm text-app-text-primary font-medium">
             Đã chọn {{ selectedCount }}
           </span>
           <div class="flex gap-2">
-            <AppButton variant="ghost" size="sm" @click="clearSelection">Bỏ chọn</AppButton>
-            <AppButton variant="primary" size="sm" @click="onBulkApprove" :disabled="acting">
+            <AppButton
+              variant="ghost"
+              size="sm"
+              @click="clearSelection"
+            >
+              Bỏ chọn
+            </AppButton>
+            <AppButton
+              variant="danger"
+              size="sm"
+              :disabled="acting"
+              @click="onBulkReject"
+            >
+              <span class="mr-1">✕</span>Từ chối tất cả
+            </AppButton>
+            <AppButton
+              variant="primary"
+              size="sm"
+              :disabled="acting"
+              @click="onBulkApprove"
+            >
               <span class="mr-1">✓</span>Duyệt tất cả
             </AppButton>
           </div>
         </div>
 
-        <section v-for="g in filteredGroups" :key="g.request_type" class="space-y-2">
+        <section
+          v-for="g in filteredGroups"
+          :key="g.request_type"
+          class="space-y-2"
+        >
           <!-- Group header -->
           <div class="flex items-center justify-between gap-2 pt-1">
             <div class="flex items-center gap-2">
@@ -77,19 +121,33 @@
                   class="w-4 h-4 accent-indigo-600"
                   :checked="isGroupSelected(g)"
                   @change="toggleGroup(g, $event.target.checked)"
-                />
+                >
                 <span class="text-base">{{ g.icon }}</span>
                 <h2 class="text-sm font-semibold text-app-text-primary">{{ g.label }}</h2>
               </label>
               <span class="text-[11px] text-app-text-muted">({{ g.count }})</span>
             </div>
-            <AppButton
+            <div
               v-if="g.count"
-              variant="ghost"
-              size="sm"
-              @click="onGroupApprove(g)"
-              :disabled="acting"
-            >Duyệt loạt</AppButton>
+              class="flex gap-1.5"
+            >
+              <AppButton
+                variant="ghost"
+                size="sm"
+                :disabled="acting"
+                @click="onGroupReject(g)"
+              >
+                Từ chối loạt
+              </AppButton>
+              <AppButton
+                variant="ghost"
+                size="sm"
+                :disabled="acting"
+                @click="onGroupApprove(g)"
+              >
+                Duyệt loạt
+              </AppButton>
+            </div>
           </div>
 
           <!-- Request cards -->
@@ -108,7 +166,7 @@
                     class="w-4 h-4 accent-indigo-600"
                     :checked="isSelected(req)"
                     @change="toggleOne(req, $event.target.checked)"
-                  />
+                  >
                 </label>
 
                 <!-- Avatar -->
@@ -122,26 +180,47 @@
                     <span class="font-semibold text-app-text-primary text-sm truncate">
                       {{ req.employee_name || req.employee || '—' }}
                     </span>
-                    <StatusBadge v-if="statusOf(req)" :status="statusOf(req)" />
+                    <StatusBadge
+                      v-if="statusOf(req)"
+                      :status="statusOf(req)"
+                    />
                   </div>
 
-                  <p class="mt-1 text-xs text-app-text-secondary">{{ summaryOf(req) }}</p>
+                  <p class="mt-1 text-xs text-app-text-secondary">
+                    {{ summaryOf(req) }}
+                  </p>
 
-                  <p v-if="req.reason" class="mt-1 text-[11px] text-app-text-muted line-clamp-2">
+                  <p
+                    v-if="req.reason"
+                    class="mt-1 text-[11px] text-app-text-muted line-clamp-2"
+                  >
                     “{{ req.reason }}”
                   </p>
 
-                  <p v-if="req.submitted_on" class="mt-1 text-[10px] text-app-text-muted">
+                  <p
+                    v-if="req.submitted_on"
+                    class="mt-1 text-[10px] text-app-text-muted"
+                  >
                     Gửi lúc {{ formatDate(req.submitted_on) }}
                   </p>
                 </div>
 
                 <!-- Actions -->
                 <div class="shrink-0 flex flex-col gap-1.5">
-                  <AppButton variant="primary" size="sm" @click="onApprove(req)" :disabled="acting">
+                  <AppButton
+                    variant="primary"
+                    size="sm"
+                    :disabled="acting"
+                    @click="onApprove(req)"
+                  >
                     Duyệt
                   </AppButton>
-                  <AppButton variant="ghost" size="sm" @click="onReject(req)" :disabled="acting">
+                  <AppButton
+                    variant="ghost"
+                    size="sm"
+                    :disabled="acting"
+                    @click="onReject(req)"
+                  >
                     Từ chối
                   </AppButton>
                 </div>
@@ -195,6 +274,7 @@ const {
   approve,
   reject,
   bulkApproveMany,
+  bulkRejectMany,
 } = useApprovals()
 const { refresh: refreshBadge } = useBadgeCounts()
 
@@ -314,6 +394,32 @@ async function onGroupApprove(g) {
   }
 }
 
+async function onGroupReject(g) {
+  const reason = window.prompt(`Lý do từ chối ${g.count} yêu cầu "${g.label}" (không bắt buộc):`) || ''
+  const ok = await notify.confirm(`Từ chối toàn bộ ${g.count} yêu cầu "${g.label}"?`)
+  if (!ok) return
+  const names = g.requests.map(r => r.name)
+  try {
+    const res = await bulkRejectMany({
+      names,
+      request_type: g.request_type,
+      comment: reason,
+      approver: user.value,
+    })
+    const rejected = res?.rejected ?? names.length
+    const failed = res?.failed ?? 0
+    if (failed > 0) {
+      notify.warn(`Đã từ chối ${rejected}, thất bại ${failed}`)
+    } else {
+      notify.success(`Đã từ chối ${rejected} yêu cầu`)
+    }
+    clearSelection()
+    await refreshBadge()
+  } catch (err) {
+    notify.error(err?.message || 'Không từ chối loạt được')
+  }
+}
+
 async function onBulkApprove() {
   if (selectedCount.value === 0) return
   const ok = await notify.confirm(`Duyệt ${selectedCount.value} yêu cầu đã chọn?`)
@@ -343,6 +449,41 @@ async function onBulkApprove() {
   }
   if (totalFailed > 0) notify.warn(`Đã duyệt ${totalApproved}, thất bại ${totalFailed}`)
   else notify.success(`Đã duyệt ${totalApproved} yêu cầu`)
+  clearSelection()
+  await refreshBadge()
+}
+
+async function onBulkReject() {
+  if (selectedCount.value === 0) return
+  const reason = window.prompt(`Lý do từ chối ${selectedCount.value} yêu cầu đã chọn (không bắt buộc):`) || ''
+  const ok = await notify.confirm(`Từ chối ${selectedCount.value} yêu cầu đã chọn?`)
+  if (!ok) return
+  // Bulk-reject runs per type (the backend groups by request_type).
+  const byType = new Map()
+  for (const r of allRequests.value) {
+    if (!selected.value.has(r.name)) continue
+    const t = r.request_type || 'Other'
+    if (!byType.has(t)) byType.set(t, [])
+    byType.get(t).push(r.name)
+  }
+  let totalRejected = 0
+  let totalFailed = 0
+  for (const [type, names] of byType) {
+    try {
+      const res = await bulkRejectMany({
+        names,
+        request_type: type,
+        comment: reason,
+        approver: user.value,
+      })
+      totalRejected += res?.rejected ?? names.length
+      totalFailed += res?.failed ?? 0
+    } catch {
+      totalFailed += names.length
+    }
+  }
+  if (totalFailed > 0) notify.warn(`Đã từ chối ${totalRejected}, thất bại ${totalFailed}`)
+  else notify.success(`Đã từ chối ${totalRejected} yêu cầu`)
   clearSelection()
   await refreshBadge()
 }

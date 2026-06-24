@@ -1,11 +1,18 @@
 <template>
   <div class="h-screen bg-app-bg text-app-text-primary flex overflow-hidden transition-colors duration-200">
     <!-- Mobile backdrop -->
-    <div v-if="sidebarOpen" class="fixed inset-0 bg-black/60 z-40 md:hidden" @click="sidebarOpen = false"></div>
+    <div
+      v-if="sidebarOpen"
+      class="fixed inset-0 bg-black/60 z-40 md:hidden"
+      @click="sidebarOpen = false"
+    />
 
     <!-- Desktop hover trigger strip (hidden when pinned) -->
-    <div v-if="!sidebarPinned" class="hidden md:block fixed left-0 top-0 w-4 h-full z-40 cursor-pointer"
-      @mouseenter="cancelClose(); sidebarHover = true"></div>
+    <div
+      v-if="!sidebarPinned"
+      class="hidden md:block fixed left-0 top-0 w-4 h-full z-40 cursor-pointer"
+      @mouseenter="cancelClose(); sidebarHover = true"
+    />
 
     <!-- Sidebar (desktop + mobile drawer) -->
     <aside
@@ -20,39 +27,89 @@
     >
       <div class="px-5 py-5 border-b border-app-border flex items-center justify-between">
         <div>
-          <h1 class="text-app-text-primary font-bold text-lg tracking-tight">🧑‍💼 HR Portal</h1>
-          <p class="text-app-text-muted text-xs mt-0.5">Quản lý Nhân sự & Chấm công</p>
+          <h1 class="text-app-text-primary font-bold text-lg tracking-tight">
+            🧑‍💼 HR Portal
+          </h1>
+          <p class="text-app-text-muted text-xs mt-0.5">
+            Quản lý Nhân sự & Chấm công
+          </p>
         </div>
         <div class="flex items-center gap-1">
           <!-- Notification bell (desktop) -->
           <NotificationBell class="hidden md:flex" />
-          <button @click="togglePin"
+          <button
             class="hidden md:flex w-7 h-7 items-center justify-center rounded-md transition text-sm"
             :class="sidebarPinned ? 'bg-indigo-600 text-white' : 'text-app-text-muted hover:bg-indigo-500/10 hover:text-indigo-600'"
-            :title="sidebarPinned ? 'Bỏ ghim' : 'Ghim sidebar'">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-              <path v-if="sidebarPinned" d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"/>
-              <path v-else d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z" opacity=".3"/>
-              <path v-if="!sidebarPinned" d="M2 17h4l3 3v-3h3v-2H2v2z" opacity=".7"/>
+            :title="sidebarPinned ? 'Bỏ ghim' : 'Ghim sidebar'"
+            @click="togglePin"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path
+                v-if="sidebarPinned"
+                d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"
+              />
+              <path
+                v-else
+                d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2l-2-2z"
+                opacity=".3"
+              />
+              <path
+                v-if="!sidebarPinned"
+                d="M2 17h4l3 3v-3h3v-2H2v2z"
+                opacity=".7"
+              />
             </svg>
           </button>
-          <button @click="sidebarOpen = false" class="md:hidden text-app-text-secondary hover:text-app-text-primary p-1">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          <button
+            class="md:hidden text-app-text-secondary hover:text-app-text-primary p-1"
+            @click="sidebarOpen = false"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            ><path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            /></svg>
           </button>
         </div>
       </div>
 
       <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto overscroll-y-contain">
-        <template v-for="(section, si) in navSections" :key="section.title">
-          <p class="text-app-text-muted text-[10px] px-3 pb-1 uppercase font-bold tracking-widest"
-             :class="{ 'pt-3': si > 0 }">{{ section.title }}</p>
-          <router-link v-for="item in section.items" :key="item.to" :to="item.to" @click="sidebarOpen = false"
+        <template
+          v-for="(section, si) in navSections"
+          :key="section.title"
+        >
+          <p
+            class="text-app-text-muted text-[10px] px-3 pb-1 uppercase font-bold tracking-widest"
+            :class="{ 'pt-3': si > 0 }"
+          >
+            {{ section.title }}
+          </p>
+          <router-link
+            v-for="item in section.items"
+            :key="item.to"
+            :to="item.to"
             class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition"
-            :class="isActive(item.to) ? 'bg-indigo-600 text-white' : 'text-app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600'">
+            :class="isActive(item.to) ? 'bg-indigo-600 text-white' : 'text-app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600'"
+            @click="sidebarOpen = false"
+          >
             <span class="text-base">{{ item.icon }}</span>
             <span>{{ item.label }}</span>
-            <span v-if="item.badge && item.badge > 0"
-              class="ml-auto bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[20px] h-5 px-1 flex items-center justify-center">
+            <span
+              v-if="item.badge && item.badge > 0"
+              class="ml-auto bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[20px] h-5 px-1 flex items-center justify-center"
+            >
               {{ item.badge > 999 ? '999+' : item.badge }}
             </span>
           </router-link>
@@ -60,30 +117,50 @@
       </nav>
 
       <div class="px-3 py-4 border-t border-app-border space-y-2">
-        <button @click="toggleTheme"
-          class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-500/10 text-app-text-secondary hover:text-indigo-600 transition text-left group">
+        <button
+          class="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-indigo-500/10 text-app-text-secondary hover:text-indigo-600 transition text-left group"
+          @click="toggleTheme"
+        >
           <span class="text-lg group-hover:scale-110 transition-transform">{{ theme === 'dark' ? '🌙' : '☀️' }}</span>
           <span class="text-xs font-medium">{{ theme === 'dark' ? 'Dark Mode' : 'Light Mode' }}</span>
         </button>
 
-        <button @click="menuOpen = !menuOpen"
-          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-indigo-500/10 transition text-left group">
+        <button
+          class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-indigo-500/10 transition text-left group"
+          @click="menuOpen = !menuOpen"
+        >
           <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold shrink-0 shadow-lg shadow-indigo-600/20">
             {{ initials }}
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-app-text-primary text-xs font-bold truncate">{{ displayName }}</p>
-            <p class="text-app-text-muted text-xs truncate">{{ primaryRoleLabel }}</p>
+            <p class="text-app-text-primary text-xs font-bold truncate">
+              {{ displayName }}
+            </p>
+            <p class="text-app-text-muted text-xs truncate">
+              {{ primaryRoleLabel }}
+            </p>
           </div>
-          <span class="text-app-text-muted text-xs transition-transform" :class="{ 'rotate-180': menuOpen }">▼</span>
+          <span
+            class="text-app-text-muted text-xs transition-transform"
+            :class="{ 'rotate-180': menuOpen }"
+          >▼</span>
         </button>
-        <div v-if="menuOpen" class="mt-1 bg-app-surface rounded-lg overflow-hidden border border-app-border shadow-2xl">
-          <router-link v-if="isEmployee" to="/profile" @click="menuOpen = false"
-            class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 transition font-medium">
+        <div
+          v-if="menuOpen"
+          class="mt-1 bg-app-surface rounded-lg overflow-hidden border border-app-border shadow-2xl"
+        >
+          <router-link
+            v-if="isEmployee"
+            to="/profile"
+            class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-app-text-secondary hover:bg-indigo-500/10 hover:text-indigo-600 transition font-medium"
+            @click="menuOpen = false"
+          >
             <span>👤</span> Hồ sơ
           </router-link>
-          <button @click="handleLogout"
-            class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-500 hover:bg-red-500/10 transition font-medium">
+          <button
+            class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-red-500 hover:bg-red-500/10 transition font-medium"
+            @click="handleLogout"
+          >
             <span>🚪</span> Đăng xuất
           </button>
         </div>
@@ -91,64 +168,58 @@
     </aside>
 
     <!-- Main content -->
-    <main class="flex-1 flex flex-col min-h-0 transition-colors duration-200"
-          :class="(sidebarHover || sidebarPinned) ? 'md:ml-60' : 'md:ml-0'"
-          style="transition: margin-left 150ms;">
+    <main
+      class="flex-1 flex flex-col min-h-0 transition-colors duration-200"
+      :class="(sidebarHover || sidebarPinned) ? 'md:ml-60' : 'md:ml-0'"
+      style="transition: margin-left 150ms;"
+    >
       <!-- Mobile top bar -->
-      <div class="md:hidden flex items-center gap-3 px-4 py-3 bg-app-surface border-b border-app-border z-30 transition-colors duration-200"
-           :style="{ paddingTop: 'calc(0.75rem + var(--safe-top))' }">
-        <button @click="sidebarOpen = true" class="text-app-text-secondary hover:text-app-text-primary p-1">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <div
+        class="md:hidden flex items-center gap-3 px-4 py-3 bg-app-surface border-b border-app-border z-30 transition-colors duration-200"
+        :style="{ paddingTop: 'calc(0.75rem + var(--safe-top))' }"
+      >
+        <button
+          class="text-app-text-secondary hover:text-app-text-primary p-1"
+          @click="sidebarOpen = true"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-6 h-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          ><path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          /></svg>
         </button>
-        <h1 class="text-app-text-primary font-bold text-base flex-1">🧑‍💼 HR Portal</h1>
+        <h1 class="text-app-text-primary font-bold text-base flex-1">
+          🧑‍💼 HR Portal
+        </h1>
         <NotificationBell />
-        <button @click="toggleTheme" class="text-lg ml-1">{{ theme === 'dark' ? '🌙' : '☀️' }}</button>
+        <button
+          class="text-lg ml-1"
+          @click="toggleTheme"
+        >
+          {{ theme === 'dark' ? '🌙' : '☀️' }}
+        </button>
       </div>
 
-      <div class="flex-1 min-h-0 pt-4 px-4 md:pt-8 md:px-8 overflow-hidden pb-20 md:pb-0">
+      <div class="flex-1 min-h-0 pt-4 px-4 md:pt-8 md:px-8 overflow-hidden pb-4 md:pb-0">
         <router-view v-slot="{ Component }">
-          <transition name="fade-slide" mode="out-in">
+          <transition
+            name="fade-slide"
+            mode="out-in"
+          >
             <component :is="Component" />
           </transition>
         </router-view>
       </div>
     </main>
-
-    <!-- Mobile bottom tab bar (plan v5 §18.2) -->
-    <nav v-if="bottomTabs.length" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-app-surface border-t border-app-border flex items-stretch"
-         :style="{ paddingBottom: 'var(--safe-bottom)' }">
-      <router-link v-for="tab in bottomTabs" :key="tab.to" :to="tab.to"
-        class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition"
-        :class="isActive(tab.to) ? 'text-indigo-600' : 'text-app-text-muted'">
-        <span class="text-xl">{{ tab.icon }}</span>
-        <span>{{ tab.label }}</span>
-      </router-link>
-      <!-- "More" button opens the full sidebar drawer -->
-      <button @click="sidebarOpen = true"
-        class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-app-text-muted">
-        <span class="text-xl">☰</span>
-        <span>Thêm</span>
-      </button>
-    </nav>
   </div>
 </template>
-
-<style>
-.fade-slide-enter-active,
-.fade-slide-leave-active {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.fade-slide-enter-from {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-.fade-slide-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-</style>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
@@ -219,6 +290,7 @@ const navSections = computed(() => {
         { to: '/schedule', icon: '🗓️', label: 'Lịch làm việc' },
         { to: '/attendance/monthly', icon: '📅', label: 'Chấm công tháng' },
         { to: '/leave', icon: '🏖️', label: 'Nghỉ phép' },
+        { to: '/handover', icon: '🔁', label: 'Bàn giao' },
         { to: '/overtime', icon: '⏰', label: 'Tăng ca' },
         { to: '/correction', icon: '🛠️', label: 'Yêu cầu điều chỉnh' },
         { to: '/advance', icon: '💵', label: 'Ứng lương' },
@@ -249,11 +321,18 @@ const navSections = computed(() => {
         { to: '/hr/employees', icon: '🧑‍💼', label: 'Nhân viên' },
         { to: '/hr/users', icon: '🔐', label: 'Người dùng' },
         { to: '/hr/shifts', icon: '⏱️', label: 'Ca làm việc' },
+        { to: '/hr/shift-assignment', icon: '📅', label: 'Gán ca làm việc' },
         { to: '/hr/attendance', icon: '🕘', label: 'Chấm công' },
         { to: '/hr/devices', icon: '🖨️', label: 'Thiết bị' },
         { to: '/hr/exceptions', icon: '⚠️', label: 'Ngoại lệ' },
+        { to: '/hr/audit', icon: '📜', label: 'Kiểm toán' },
+        { to: '/handover', icon: '🔁', label: 'Bàn giao' },
+        { to: '/hr/blackout', icon: '🚫', label: 'Cấm nghỉ' },
+        { to: '/hr/leave-calendar', icon: '📅', label: 'Lịch nghỉ phép' },
         ...(isHrManager.value || isAdmin.value ? [{ to: '/hr/lock', icon: '🔒', label: 'Khóa kỳ' }] : []),
         { to: '/hr/reports', icon: '📈', label: 'Báo cáo' },
+        ...(isHrManager.value || isAdmin.value ? [{ to: '/hr/salary-structure', icon: '💰', label: 'Cấu trúc lương' }] : []),
+        ...(isHrManager.value || isAdmin.value ? [{ to: '/hr/leave-policy', icon: '🌴', label: 'Chính sách phép' }] : []),
         ...(isHrManager.value || isAdmin.value ? [{ to: '/hr/settings', icon: '⚙️', label: 'Cài đặt' }] : []),
       ],
     })
@@ -272,40 +351,6 @@ const navSections = computed(() => {
   }
 
   return sections
-})
-
-// ── Mobile bottom tab bar (plan v5 §18.2) ───────────────────────────────
-// 4 primary tabs per persona; the 5th "Thêm" always opens the full sidebar.
-const bottomTabs = computed(() => {
-  if (isEmployee.value) {
-    return [
-      { to: '/attendance', icon: '📍', label: 'Chấm công' },
-      { to: '/attendance/monthly', icon: '📅', label: 'Lịch sử' },
-      { to: '/payslips', icon: '🧾', label: 'Lương' },
-    ]
-  }
-  if (isManager.value) {
-    return [
-      { to: '/team/today', icon: '👥', label: 'Team' },
-      { to: '/approvals', icon: '✅', label: 'Duyệt' },
-      { to: '/team/attendance', icon: '📋', label: 'Lịch sử' },
-    ]
-  }
-  if (isHrUser.value || isHrManager.value) {
-    return [
-      { to: '/hr/employees', icon: '🧑‍💼', label: 'Nhân viên' },
-      { to: '/hr/attendance', icon: '🕘', label: 'Chấm công' },
-      { to: '/hr/exceptions', icon: '⚠️', label: 'Ngoại lệ' },
-    ]
-  }
-  if (isPayrollUser.value || isPayrollManager.value) {
-    return [
-      { to: '/payroll/periods', icon: '📆', label: 'Kỳ lương' },
-      { to: '/payroll/review', icon: '🔍', label: 'Duyệt' },
-      { to: '/payroll/export', icon: '📤', label: 'Xuất' },
-    ]
-  }
-  return [{ to: '/dashboard', icon: '📊', label: 'Tổng quan' }]
 })
 
 const displayName = computed(() => {
@@ -353,10 +398,27 @@ async function handleLogout() {
   resetNotifications() // detach realtime + clear the inbox for the next user
   // Detach the manager approvals channel so the next user rebinds cleanly.
   if (_approvalsRt) {
-    try { realtime.off(_approvalsRt.channel, _approvalsRt.handler) } catch (_) { /* socket gone */ }
+    try { realtime.off(_approvalsRt.channel, _approvalsRt.handler) } catch { /* socket gone */ }
     _approvalsRt = null
   }
   await logout()
   router.push('/login')
 }
 </script>
+
+<style>
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+</style>

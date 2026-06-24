@@ -22,6 +22,7 @@ import {
   approveRequest,
   rejectRequest,
   bulkApprove,
+  bulkReject,
 } from '../api/index.js'
 import {
   approvalTypeLabel,
@@ -111,6 +112,25 @@ export function useApprovals() {
     }
   }
 
+  /**
+   * Bulk-reject many requests of one type. Returns
+   * { rejected, failed, message }. After success we re-load so the inbox
+   * reflects the backend's authoritative state.
+   * @param {object} p { names: string[], request_type: string, comment?, approver }
+   */
+  async function bulkRejectMany(p) {
+    acting.value = true
+    try {
+      const res = await bulkReject(p)
+      if (p?.approver) {
+        await load({ approver: p.approver }).catch(() => {})
+      }
+      return res
+    } finally {
+      acting.value = false
+    }
+  }
+
   /** Remove a single request from local groups (after approve/reject). */
   function removeOne(name) {
     for (const g of groups.value) {
@@ -133,6 +153,7 @@ export function useApprovals() {
     approve,
     reject,
     bulkApproveMany,
+    bulkRejectMany,
   }
 }
 

@@ -1,10 +1,18 @@
 <template>
-  <div class="flex flex-col items-center justify-center" :class="wrapperClass">
+  <div
+    class="flex flex-col items-center justify-center"
+    :class="wrapperClass"
+  >
     <div
       class="border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"
       :class="spinnerClass"
-    ></div>
-    <p v-if="text" class="text-app-text-muted text-xs font-black uppercase tracking-[0.2em] mt-4">{{ text }}</p>
+    />
+    <p
+      v-if="text"
+      class="text-app-text-muted text-xs font-black uppercase tracking-[0.2em] mt-4"
+    >
+      {{ text }}
+    </p>
   </div>
 </template>
 

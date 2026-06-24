@@ -192,7 +192,7 @@ export function useNotification() {
     if (!_rtBound) return
     try {
       realtime.off(_rtBound.channel, _rtBound.handler)
-    } catch (_) { /* socket may already be gone */ }
+    } catch { /* socket may already be gone */ }
     _rtBound = null
   }
 
